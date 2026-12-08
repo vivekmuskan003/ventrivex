@@ -137,8 +137,12 @@ export default function CriticalThinking() {
                     {error || "Analysis unavailable."}
                 </h3>
 
-                <Link to={`/research/${id}`}>
-                    Return to research
+                <Link
+                    to={`/human-review/${id}`}
+                    className="ct-human-button"
+                >
+                    Begin Human Review
+                    <ArrowRight size={19} />
                 </Link>
             </div>
         );

@@ -20,6 +20,8 @@ import {
 } from "./middleware/errorMiddleware.js";
 import criticalThinkingRoutes
     from "./routes/criticalThinkingRoutes.js";
+import humanReviewRoutes
+    from "./routes/humanReviewRoutes.js";
 
 const app = express();
 
@@ -101,6 +103,10 @@ app.use("/api/research", researchRoutes);
 app.use(
     "/api/critical-thinking",
     criticalThinkingRoutes
+);
+app.use(
+    "/api/human-review",
+    humanReviewRoutes
 );
 app.use(notFound);
 app.use(errorHandler);

@@ -1,10 +1,18 @@
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+    Link
+} from "react-router-dom";
 
 import Landing from "./pages/Landing";
 import Dashboard from "./pages/Dashboard";
 import IdeaStudio from "./pages/IdeaStudio";
 import Research from "./pages/Research";
 import CriticalThinking from "./pages/CriticalThinking";
+import HumanReview from "./pages/HumanReview";
+import Report from "./pages/Report";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -22,6 +30,8 @@ export default function App() {
                 <ProjectProvider>
                     <Routes>
 
+                        {/* PUBLIC ROUTES */}
+
                         <Route
                             path="/"
                             element={<Landing />}
@@ -36,6 +46,8 @@ export default function App() {
                             path="/register"
                             element={<Register />}
                         />
+
+                        {/* PROTECTED WORKSPACE ROUTES */}
 
                         <Route element={<ProtectedRoute />}>
                             <Route element={<WorkspaceLayout />}>
@@ -65,8 +77,20 @@ export default function App() {
                                     element={<CriticalThinking />}
                                 />
 
+                                <Route
+                                    path="/human-review/:id"
+                                    element={<HumanReview />}
+                                />
+
+                                <Route
+                                    path="/report/:id"
+                                    element={<Report />}
+                                />
+
                             </Route>
                         </Route>
+
+                        {/* 404 ROUTE */}
 
                         <Route
                             path="*"

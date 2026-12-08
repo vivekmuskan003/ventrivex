@@ -15,8 +15,11 @@ import {
     Circle,
     LoaderCircle,
     AlertCircle,
-    Play
+    Play,
+    ArrowRight
 } from "lucide-react";
+
+import { Link } from "react-router-dom";
 
 import {
     researchService
@@ -27,8 +30,6 @@ import {
 } from "../../services/api";
 
 import "../../styles/research-live.css";
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 
 const agents = [
     {
@@ -64,7 +65,6 @@ export default function LiveResearch({ project }) {
     const [loading, setLoading] = useState(true);
     const [consent, setConsent] = useState(false);
     const [error, setError] = useState("");
-
     const [polling, setPolling] = useState(false);
 
     useEffect(() => {
@@ -216,6 +216,7 @@ export default function LiveResearch({ project }) {
 
     return (
         <section className="live-research">
+
             <div className="live-header">
                 <div>
                     <span className="live-eyebrow">
@@ -340,6 +341,7 @@ export default function LiveResearch({ project }) {
                 !isRunning &&
                 (!run || run.status === "failed") && (
                     <div className="live-start-area">
+
                         <label className="live-consent">
                             <input
                                 type="checkbox"
@@ -414,12 +416,25 @@ export default function LiveResearch({ project }) {
                 </div>
             )}
 
+            {/* Critical Intelligence Navigation */}
             {run?.status === "review" && (
                 <Link
                     className="live-critical-button"
                     to={`/critical-thinking/${project.id}`}
                 >
                     Explore Critical Intelligence
+
+                    <ArrowRight size={19} />
+                </Link>
+            )}
+
+            {/* Human Judgment Center Navigation */}
+            {run?.status === "review" && (
+                <Link
+                    className="live-critical-button"
+                    to={`/human-review/${project.id}`}
+                >
+                    Open Human Judgment Center
 
                     <ArrowRight size={19} />
                 </Link>
@@ -433,6 +448,7 @@ export default function LiveResearch({ project }) {
 
             {run?.events?.length > 0 && (
                 <div className="live-terminal">
+
                     <div className="live-terminal-header">
                         <span />
                         <span />
@@ -466,6 +482,7 @@ export default function LiveResearch({ project }) {
 
             {run && (
                 <div className="live-metrics">
+
                     <div>
                         <small>AI calls</small>
                         <strong>
@@ -490,8 +507,10 @@ export default function LiveResearch({ project }) {
                                 : "—"}
                         </strong>
                     </div>
+
                 </div>
             )}
+
         </section>
     );
 }
