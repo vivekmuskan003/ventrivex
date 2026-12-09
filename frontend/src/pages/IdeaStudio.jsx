@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import { useProjects } from "../context/ProjectContext";
+import { useToast } from "../context/ToastContext";
 
 import "../styles/studio.css";
 
@@ -122,6 +123,7 @@ const initialForm = {
 export default function IdeaStudio() {
     const navigate = useNavigate();
     const { createProject } = useProjects();
+    const { notify } = useToast();
     const reducedMotion = useReducedMotion();
 
     const [step, setStep] = useState(0);
@@ -287,14 +289,23 @@ export default function IdeaStudio() {
                 description: form.description.trim()
             });
 
+            notify("Startup project created.", "success");
+
             navigate(`/research/${project.id}`);
         } catch (error) {
-        setErrors({
-            submit:
+            const message =
                 error.response?.data?.message ||
-                "Unable to create the project."
-        });
-        setCreating(false);
+                "Something went wrong.";
+
+            setErrors({
+                submit:
+                    error.response?.data?.message ||
+                    "Unable to create the project."
+            });
+
+            notify(message, "error");
+
+            setCreating(false);
         }
     };
 

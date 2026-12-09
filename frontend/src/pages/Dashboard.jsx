@@ -1,6 +1,11 @@
 
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+
+import {
+    Link,
+    useLocation
+} from "react-router-dom";
+
 import { motion } from "motion/react";
 
 import {
@@ -21,32 +26,60 @@ import {
 } from "lucide-react";
 
 import { useProjects } from "../context/ProjectContext";
+import { useToast } from "../context/ToastContext";
+
 import StatCard from "../components/ui/StatCard";
+
+import {
+    workspaceService
+} from "../services/workspaceService";
 
 import "../styles/dashboard.css";
 
 export default function Dashboard() {
-    const {projects,deleteProject,loading,error} = useProjects();
+    const {
+        projects,
+        deleteProject,
+        loading,
+        error
+    } = useProjects();
+
+    const { notify } = useToast();
 
     const [search, setSearch] = useState("");
+
     const [filter, setFilter] = useState("all");
 
+    const [statistics, setStatistics] = useState(null);
+
+    const [statsError, setStatsError] = useState("");
+
     const location = useLocation();
+
     const projectsOnly = location.pathname === "/projects";
 
-    const activeProjects = projects.filter(
-        (project) => project.status === "researching"
-    ).length;
+    useEffect(() => {
+        let active = true;
 
-    const completedProjects = projects.filter(
-        (project) => project.status === "completed"
-    ).length;
+        workspaceService.getWorkspace()
+            .then(data => {
+                if (active) {
+                    setStatistics(data.statistics);
+                    setStatsError("");
+                }
+            })
+            .catch(() => {
+                if (active) {
+                    setStatsError(
+                        "Workspace statistics unavailable."
+                    );
+                }
+            });
 
-    const totalSources = projects.reduce(
-        (total, project) =>
-            total + (project.sources?.length || 0),
-        0
-    );
+        return () => {
+            active = false;
+        };
+    }, [projects]);
 
     const filteredProjects = projects.filter((project) => {
         const matchesSearch = [
@@ -68,72 +101,86 @@ export default function Dashboard() {
     const stats = [
         {
             icon: FolderOpen,
-            label: "Total projects",
-            value: projects.length,
+            label: "Total Projects",
+            value: statistics?.totalProjects ?? "—",
             description: "Ideas in your workspace",
             color: "#a78bfa"
         },
         {
             icon: Activity,
-            label: "Active research",
-            value: activeProjects,
-            description: "Research currently running",
+            label: "Research Runs",
+            value: statistics?.totalRuns ?? "—",
+            description: "Research executions",
             color: "#38bdf8"
         },
         {
-            icon: FileCheck2,
-            label: "Completed reports",
-            value: completedProjects,
-            description: "Finished validation reports",
+            icon: ShieldCheck,
+            label: "Active Research",
+            value: statistics?.activeRuns ?? "—",
+            description: "Research currently running",
             color: "#34d399"
         },
         {
-            icon: ShieldCheck,
-            label: "Research sources",
-            value: totalSources,
-            description: "Sources collected across projects",
+            icon: FileCheck2,
+            label: "Finalized Reports",
+            value: statistics?.totalReports ?? "—",
+            description: "Completed validation reports",
             color: "#fbbf24"
         }
     ];
 
     const handleDelete = async (project) => {
         const confirmed = window.confirm(
-        `Delete "${project.name}"? This cannot be undone.`
+            `Delete "${project.name}"? This cannot be undone.`
         );
+
         if (!confirmed) return;
+
         try {
             await deleteProject(project.id);
+
+            notify("Project deleted.", "success");
+
         } catch (error) {
+            const message =
+                error.response?.data?.message ||
+                "Something went wrong.";
+
+            notify(message, "error");
+
             window.alert(
                 error.response?.data?.message ||
                 "Unable to delete the project."
             );
         }
     };
+
     if (loading) {
-    return (
-        <div className="empty-projects">
-            <h3>Loading your workspace...</h3>
-            <p>Retrieving your research projects.</p>
-        </div>
-    );
-}
+        return (
+            <div className="empty-projects">
+                <h3>Loading your workspace...</h3>
+                <p>Retrieving your research projects.</p>
+            </div>
+        );
+    }
 
-if (error) {
-    return (
-        <div className="empty-projects">
-            <h3>Unable to load projects</h3>
-            <p>{error}</p>
+    if (error) {
+        return (
+            <div className="empty-projects">
+                <h3>Unable to load projects</h3>
 
-            <button
-                className="primary-button"
-                onClick={() => window.location.reload()}
-            >
-                Try again
-            </button>
-        </div>
-    );
-}
+                <p>{error}</p>
+
+                <button
+                    className="primary-button"
+                    onClick={() => window.location.reload()}
+                >
+                    Try again
+                </button>
+            </div>
+        );
+    }
+
     return (
         <div className="dashboard-page">
             <div className="dashboard-heading">
@@ -154,7 +201,10 @@ if (error) {
                     </p>
                 </div>
 
-                <Link to="/studio" className="primary-button">
+                <Link
+                    to="/studio"
+                    className="primary-button"
+                >
                     <Plus size={18} />
                     New project
                 </Link>
@@ -168,8 +218,11 @@ if (error) {
                         animate={{ opacity: 1 }}
                     >
                         <div className="banner-grid" />
+
                         <div className="banner-orbit orbit-one" />
+
                         <div className="banner-orbit orbit-two" />
+
                         <div className="banner-orbit orbit-three" />
 
                         <div className="banner-content">
@@ -181,6 +234,7 @@ if (error) {
                             <h2>
                                 Your next idea deserves
                                 <br />
+
                                 <span className="gradient-text">
                                     better evidence.
                                 </span>
@@ -201,9 +255,18 @@ if (error) {
                         </div>
 
                         <div className="banner-symbol">
-                            <BrainCircuit size={100} strokeWidth={0.7} />
+                            <BrainCircuit
+                                size={100}
+                                strokeWidth={0.7}
+                            />
                         </div>
                     </motion.section>
+
+                    {statsError && (
+                        <div className="fl-error-message">
+                            {statsError}
+                        </div>
+                    )}
 
                     <div className="stats-grid">
                         {stats.map((stat, index) => (
@@ -254,11 +317,25 @@ if (error) {
                                 setFilter(event.target.value)
                             }
                         >
-                            <option value="all">All statuses</option>
-                            <option value="draft">Draft</option>
-                            <option value="researching">Researching</option>
-                            <option value="review">Human review</option>
-                            <option value="completed">Completed</option>
+                            <option value="all">
+                                All statuses
+                            </option>
+
+                            <option value="draft">
+                                Draft
+                            </option>
+
+                            <option value="researching">
+                                Researching
+                            </option>
+
+                            <option value="review">
+                                Human review
+                            </option>
+
+                            <option value="completed">
+                                Completed
+                            </option>
                         </select>
                     </div>
                 </div>
@@ -266,7 +343,10 @@ if (error) {
                 {filteredProjects.length === 0 ? (
                     <div className="empty-projects">
                         <div className="empty-project-icon">
-                            <FolderOpen size={36} strokeWidth={1.3} />
+                            <FolderOpen
+                                size={36}
+                                strokeWidth={1.3}
+                            />
                         </div>
 
                         <h3>
@@ -325,6 +405,7 @@ if (error) {
                                 <div className="project-card-footer">
                                     <span>
                                         <Clock3 size={13} />
+
                                         {new Date(
                                             project.updatedAt
                                         ).toLocaleDateString()}
@@ -359,20 +440,32 @@ if (error) {
                 <section className="dashboard-principles">
                     <div>
                         <Globe2 size={24} />
+
                         <h3>Research broadly</h3>
-                        <p>Explore markets and alternatives.</p>
+
+                        <p>
+                            Explore markets and alternatives.
+                        </p>
                     </div>
 
                     <div>
                         <BrainCircuit size={24} />
+
                         <h3>Think critically</h3>
-                        <p>Challenge your strongest assumptions.</p>
+
+                        <p>
+                            Challenge your strongest assumptions.
+                        </p>
                     </div>
 
                     <div>
                         <Fingerprint size={24} />
+
                         <h3>Decide independently</h3>
-                        <p>Keep human judgment at the center.</p>
+
+                        <p>
+                            Keep human judgment at the center.
+                        </p>
                     </div>
                 </section>
             )}

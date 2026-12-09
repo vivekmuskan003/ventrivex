@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { useProjects } from "../../context/ProjectContext";
+import {History,FileCheck} from "lucide-react";
 
 export default function Sidebar({
     collapsed,
@@ -39,6 +40,16 @@ export default function Sidebar({
             name: "My Projects",
             path: "/projects",
             icon: FolderOpen
+        },
+        {
+            label: "Research History",
+            path: "/history",
+            icon: History
+        },
+        {
+            label: "Validation Reports",
+            path: "/reports",
+            icon: FileCheck
         }
     ];
 

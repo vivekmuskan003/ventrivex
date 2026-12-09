@@ -22,6 +22,7 @@ import criticalThinkingRoutes
     from "./routes/criticalThinkingRoutes.js";
 import humanReviewRoutes
     from "./routes/humanReviewRoutes.js";
+import workspaceRoutes from "./routes/workspaceRoutes.js";
 
 const app = express();
 
@@ -108,7 +109,9 @@ app.use(
     "/api/human-review",
     humanReviewRoutes
 );
+app.use("/api/workspace", workspaceRoutes);
 app.use(notFound);
+
 app.use(errorHandler);
 
 export default app;

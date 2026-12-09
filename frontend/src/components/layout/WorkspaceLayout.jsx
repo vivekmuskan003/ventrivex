@@ -1,23 +1,39 @@
 
 import { useState } from "react";
-import { Outlet, Link, useLocation } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
-import { LogOut } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
 
 import {
+    Outlet,
+    Link,
+    useLocation,
+    useNavigate
+} from "react-router-dom";
+
+import {
+    LogOut,
     Menu,
-    ChevronRight,
-    Sparkles
+    ChevronRight
 } from "lucide-react";
 
+import { useAuth } from "../../context/AuthContext";
+
 import Sidebar from "./Sidebar";
+import CommandPalette from "./CommandPalette";
+import ProjectNavigation from "./ProjectNavigation";
+
+import PageTransition from "../ui/PageTransition";
 
 import "../../styles/workspace.css";
 
 export default function WorkspaceLayout() {
     const { user, logout } = useAuth();
+
     const navigate = useNavigate();
+
+    const location = useLocation();
+
+    const [collapsed, setCollapsed] = useState(false);
+
+    const [mobileOpen, setMobileOpen] = useState(false);
 
     const handleLogout = async () => {
         try {
@@ -27,22 +43,36 @@ export default function WorkspaceLayout() {
                 replace: true
             });
         } catch {
-            window.alert("Unable to log out. Please try again.");
+            window.alert(
+                "Unable to log out. Please try again."
+            );
         }
     };
-    const [collapsed, setCollapsed] = useState(false);
-    const [mobileOpen, setMobileOpen] = useState(false);
 
-    const location = useLocation();
+    const projectMatch = location.pathname.match(
+        /^\/(?:research|critical-thinking|human-review|report)\/([^/]+)\/?$/
+    );
+
+    const editMatch = location.pathname.match(
+        /^\/projects\/([^/]+)\/edit\/?$/
+    );
+
+    const projectId =
+        projectMatch?.[1] ||
+        editMatch?.[1] ||
+        null;
 
     const pageNames = {
         "/dashboard": "Overview",
         "/studio": "Idea Studio",
-        "/projects": "My Projects"
+        "/projects": "My Projects",
+        "/history": "Research History",
+        "/reports": "Archived Reports"
     };
 
     const pageName =
-        pageNames[location.pathname] || "Research Workspace";
+        pageNames[location.pathname] ||
+        "Research Workspace";
 
     return (
         <div
@@ -78,27 +108,29 @@ export default function WorkspaceLayout() {
                     </div>
 
                     <div className="workspace-header-right">
+                        <CommandPalette />
+
                         <div className="workspace-user">
-                        <div
-                            className="workspace-avatar"
-                            title={user?.name}
-                        >
-                            {user?.name?.charAt(0).toUpperCase()}
-                        </div>
+                            <div
+                                className="workspace-avatar"
+                                title={user?.name}
+                            >
+                                {user?.name?.charAt(0).toUpperCase()}
+                            </div>
 
-                        <div className="workspace-user-details">
-                            <strong>{user?.name}</strong>
-                            <small>Founder</small>
-                        </div>
+                            <div className="workspace-user-details">
+                                <strong>{user?.name}</strong>
+                                <small>Founder</small>
+                            </div>
 
-                        <button
-                            className="workspace-logout"
-                            onClick={handleLogout}
-                            title="Sign out"
-                            aria-label="Sign out"
-                        >
-                            <LogOut size={18} />
-                        </button>
+                            <button
+                                className="workspace-logout"
+                                onClick={handleLogout}
+                                title="Sign out"
+                                aria-label="Sign out"
+                            >
+                                <LogOut size={18} />
+                            </button>
                         </div>
 
                         <div
@@ -111,7 +143,19 @@ export default function WorkspaceLayout() {
                 </header>
 
                 <main className="workspace-content">
-                    <Outlet />
+                    <>
+                        {projectId && (
+                            <ProjectNavigation
+                                id={projectId}
+                            />
+                        )}
+
+                        <PageTransition
+                            key={location.pathname}
+                        >
+                            <Outlet />
+                        </PageTransition>
+                    </>
                 </main>
             </div>
         </div>

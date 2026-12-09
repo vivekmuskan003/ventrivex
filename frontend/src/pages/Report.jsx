@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import {
     useParams,
+    useLocation,
     Link
 } from "react-router-dom";
 
@@ -27,6 +28,10 @@ import {
     humanReviewService
 } from "../services/humanReviewService";
 
+import {
+    workspaceService
+} from "../services/workspaceService";
+
 import "../styles/human-review.css";
 
 const decisionLabels = {
@@ -45,7 +50,6 @@ function ReportSection({
         <section className="report-section">
             <div className="report-section-title">
                 <Icon size={22} />
-
                 <h2>{title}</h2>
             </div>
 
@@ -56,6 +60,12 @@ function ReportSection({
 
 export default function Report() {
     const { id } = useParams();
+
+    const location = useLocation();
+
+    const archived = location.pathname.startsWith(
+        "/reports/"
+    );
 
     const [report, setReport] = useState(null);
 
@@ -70,7 +80,11 @@ export default function Report() {
         setReport(null);
         setError("");
 
-        humanReviewService.getReport(id)
+        const request = archived
+            ? workspaceService.getArchivedReport(id)
+            : humanReviewService.getReport(id);
+
+        request
             .then(data => {
                 if (active) setReport(data);
             })
@@ -89,7 +103,7 @@ export default function Report() {
         return () => {
             active = false;
         };
-    }, [id]);
+    }, [id, archived]);
 
     function downloadJSON() {
         if (!report) return;
@@ -145,9 +159,15 @@ export default function Report() {
 
                 <Link
                     className="hr-finalize"
-                    to={`/human-review/${id}`}
+                    to={
+                        archived
+                            ? "/reports"
+                            : `/human-review/${id}`
+                    }
                 >
-                    Open Human Judgment Center
+                    {archived
+                        ? "Return to reports"
+                        : "Open Human Judgment Center"}
                 </Link>
             </div>
         );
@@ -210,7 +230,6 @@ export default function Report() {
 
                 <div className="report-reviewed">
                     <ShieldCheck size={20} />
-
                     Human review completed
                 </div>
             </motion.header>
@@ -245,9 +264,11 @@ export default function Report() {
                         className="report-metric"
                         key={item.label}
                     >
-                        <strong style={{
-                            color: item.color
-                        }}>
+                        <strong
+                            style={{
+                                color: item.color
+                            }}
+                        >
                             {item.value}
                         </strong>
 
@@ -298,15 +319,19 @@ export default function Report() {
                         key={finding.id}
                     >
                         <div className="report-finding-top">
-                            <span className={
-                                `hr-evidence-status ${finding.evidenceStatus}`
-                            }>
+                            <span
+                                className={
+                                    `hr-evidence-status ${finding.evidenceStatus}`
+                                }
+                            >
                                 {finding.evidenceStatus}
                             </span>
 
-                            <span className={
-                                `report-human-status ${finding.humanDecision}`
-                            }>
+                            <span
+                                className={
+                                    `report-human-status ${finding.humanDecision}`
+                                }
+                            >
                                 Human: {finding.humanDecision}
                             </span>
                         </div>
@@ -381,7 +406,9 @@ export default function Report() {
                 ))}
 
                 {!report.risks.length && (
-                    <p>No risks recorded by the critic agent.</p>
+                    <p>
+                        No risks recorded by the critic agent.
+                    </p>
                 )}
             </ReportSection>
 

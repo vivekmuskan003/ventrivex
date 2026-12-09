@@ -37,6 +37,7 @@ import {
 } from "../services/humanReviewService";
 
 import "../styles/human-review.css";
+import { useToast } from "../context/ToastContext";
 
 const decisionOptions = [
     {
@@ -87,7 +88,7 @@ export default function HumanReview() {
     const { id } = useParams();
 
     const navigate = useNavigate();
-
+    const { notify } = useToast();
     const [data, setData] = useState(null);
 
     const [decisions, setDecisions] = useState({});
@@ -220,49 +221,60 @@ export default function HumanReview() {
         }));
     }
 
-    async function finalize() {
-        if (!canFinalize) return;
+    
+async function finalize() {
+    if (!canFinalize) return;
 
-        setSubmitting(true);
-        setError("");
+    setSubmitting(true);
+    setError("");
 
-        try {
-            const payload = {
-                runId: data.runId,
+    try {
+        const payload = {
+            runId: data.runId,
 
-                decisions: findings.map(finding => ({
-                    findingId: String(finding.id),
+            decisions: findings.map(finding => ({
+                findingId: String(finding.id),
 
-                    decision:
-                        decisions[finding.id].decision,
+                decision:
+                    decisions[finding.id].decision,
 
-                    reasoning:
-                        decisions[finding.id].reasoning || ""
-                })),
+                reasoning:
+                    decisions[finding.id].reasoning || ""
+            })),
 
-                founderDecision,
+            founderDecision,
 
-                founderNotes,
+            founderNotes,
 
-                acknowledged
-            };
+            acknowledged
+        };
 
-            await humanReviewService.finalize(
-                id,
-                payload
-            );
+        await humanReviewService.finalize(
+            id,
+            payload
+        );
 
-            navigate(`/report/${id}`);
+        notify("Validation report unlocked.", "success");
 
-        } catch (error) {
-            setError(
-                error.response?.data?.message ||
-                "Unable to finalize the review."
-            );
-        } finally {
-            setSubmitting(false);
-        }
+        navigate(`/report/${id}`);
+
+    } catch (error) {
+        const message =
+            error.response?.data?.message ||
+            "Something went wrong.";
+
+        setError(
+            error.response?.data?.message ||
+            "Unable to finalize the review."
+        );
+
+        notify(message, "error");
+
+    } finally {
+        setSubmitting(false);
     }
+}
+
 
     if (loading) {
         return (
