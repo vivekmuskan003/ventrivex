@@ -1,0 +1,65 @@
+services:
+  - type: web
+    name: ventrivex-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_URL
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: COOKIE_MAX_AGE_DAYS
+        value: "7"
+      - key: COOKIE_SAME_SITE
+        value: lax
+      - key: BCRYPT_ROUNDS
+        value: "12"
+      - key: PRIMARY_AI_PROVIDER
+        value: groq
+      - key: FALLBACK_AI_PROVIDER
+        value: gemini
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        sync: false
+      - key: AI_TEMPERATURE
+        value: "0.2"
+      - key: AI_MAX_TOKENS
+        value: "1024"
+      - key: AI_TIMEOUT_MS
+        value: "60000"
+      - key: AI_MAX_RETRIES
+        value: "1"
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: SEARCH_MAX_RESULTS
+        value: "3"
+      - key: SEARCH_TIMEOUT_MS
+        value: "20000"
+      - key: MAX_LLM_CALLS_PER_RUN
+        value: "12"
+      - key: MAX_SEARCH_CALLS_PER_RUN
+        value: "9"
+      - key: MAX_CONCURRENT_RESEARCH_RUNS
+        value: "1"
+      - key: ENABLE_BOARDROOM
+        value: "true"
+      - key: ENABLE_EVIDENCE_DNA
+        value: "true"
+      - key: MAX_BOARDROOM_LLM_CALLS
+        value: "8"
+      - key: MAX_BOARDROOM_FOLLOW_UPS
+        value: "3"

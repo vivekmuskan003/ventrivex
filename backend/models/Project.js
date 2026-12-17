@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 
 const sourceSchema = new mongoose.Schema(
     {
+        id: String,
         title: String,
         url: String,
         publisher: String,

@@ -2,7 +2,7 @@
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
 
-export const COOKIE_NAME = "founderlens_session";
+export const COOKIE_NAME = "ventrivex_session";
 
 export function generateToken(userId) {
     return jwt.sign(
@@ -11,8 +11,8 @@ export function generateToken(userId) {
         {
             expiresIn: env.JWT_EXPIRES_IN,
             algorithm: "HS256",
-            issuer: "founderlens",
-            audience: "founderlens-api"
+            issuer: "ventrivex",
+            audience: "ventrivex-api"
         }
     );
 }
@@ -20,8 +20,8 @@ export function generateToken(userId) {
 export function verifyToken(token) {
     return jwt.verify(token, env.JWT_SECRET, {
         algorithms: ["HS256"],
-        issuer: "founderlens",
-        audience: "founderlens-api"
+        issuer: "ventrivex",
+        audience: "ventrivex-api"
     });
 }
 

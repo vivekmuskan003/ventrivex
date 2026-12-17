@@ -5,7 +5,8 @@ import asyncHandler from "../utils/asyncHandler.js";
 
 import {
     COOKIE_NAME,
-    verifyToken
+    verifyToken,
+    clearAuthCookie
 } from "../utils/token.js";
 
 export const protect = asyncHandler(
@@ -41,6 +42,48 @@ export const protect = asyncHandler(
 
         req.user = user;
 
+        next();
+    }
+);
+
+export const optionalAuth = asyncHandler(
+    async (req, res, next) => {
+        const token = req.cookies[COOKIE_NAME];
+
+        if (!token) {
+            req.user = null;
+            return next();
+        }
+
+        let decoded;
+
+        try {
+            decoded = verifyToken(token);
+        } catch (error) {
+            if (
+                ![
+                    "JsonWebTokenError",
+                    "TokenExpiredError",
+                    "NotBeforeError"
+                ].includes(error.name)
+            ) {
+                throw error;
+            }
+
+            clearAuthCookie(res);
+            req.user = null;
+            return next();
+        }
+
+        const user = await User.findById(decoded.sub);
+
+        if (!user) {
+            clearAuthCookie(res);
+            req.user = null;
+            return next();
+        }
+
+        req.user = user;
         next();
     }
 );

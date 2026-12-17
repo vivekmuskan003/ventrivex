@@ -50,7 +50,7 @@ export default function WorkspaceLayout() {
     };
 
     const projectMatch = location.pathname.match(
-        /^\/(?:research|critical-thinking|human-review|report)\/([^/]+)\/?$/
+        /^\/(?:research|critical-thinking|boardroom|evidence-dna|human-review|report)\/([^/]+)\/?$/
     );
 
     const editMatch = location.pathname.match(
@@ -67,11 +67,14 @@ export default function WorkspaceLayout() {
         "/studio": "Idea Studio",
         "/projects": "My Projects",
         "/history": "Research History",
-        "/reports": "Archived Reports"
+        "/reports": "Archived Reports",
+        "/boardroom": "AI Boardroom",
+        "/evidence-dna": "Evidence DNA"
     };
 
     const pageName =
         pageNames[location.pathname] ||
+        pageNames[`/${location.pathname.split("/")[1]}`] ||
         "Research Workspace";
 
     return (

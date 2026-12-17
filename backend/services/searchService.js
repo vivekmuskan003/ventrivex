@@ -1,17 +1,9 @@
 
 import axios from "axios";
 
-import { createHash } from "node:crypto";
-
 import { env } from "../config/env.js";
 import ResearchRun from "../models/ResearchRun.js";
-
-function createSourceId(url) {
-    return "SRC-" + createHash("sha256")
-        .update(url)
-        .digest("hex")
-        .slice(0, 16);
-}
+import { createSourceId } from "../utils/sourceId.js";
 
 function normalizeURL(value) {
     try {
@@ -108,7 +100,7 @@ export async function searchWeb(query, runId) {
 
                 excerpt: String(
                     result.content || ""
-                ).slice(0, 2500),
+                ).slice(0, 1000),
 
                 retrievedAt:
                     new Date().toISOString()

@@ -5,7 +5,7 @@ import {
     useLocation
 } from "react-router-dom";
 
-import { Aperture } from "lucide-react";
+import BrandLogo from "../ui/BrandLogo";
 
 import { useAuth } from "../../context/AuthContext";
 
@@ -18,8 +18,14 @@ export default function ProtectedRoute() {
     if (loading) {
         return (
             <div className="auth-loading-screen">
-                <Aperture size={48} />
-                <h3>FounderLens</h3>
+                <BrandLogo
+                    size={65}
+                    showText={false}
+                    to={null}
+                />
+
+                <h3>Ventrivex</h3>
+
                 <p>Preparing your workspace...</p>
             </div>
         );

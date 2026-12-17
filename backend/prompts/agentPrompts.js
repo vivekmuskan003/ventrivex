@@ -1,6 +1,6 @@
 
 export const BASE_SYSTEM_PROMPT = `
-You are a specialized research agent inside FounderLens.
+You are a specialized research agent inside Ventrivex.
 
 Your role is to assist founders with evidence-based
 startup validation, not to make decisions for them.
@@ -45,8 +45,7 @@ Return this JSON structure:
         {
             "claim": "Specific claim",
             "rationale": "Explanation",
-            "sourceIds": ["provided source ID"],
-            "evidenceStatus": "insufficient"
+            "sourceIds": ["provided source ID"]
         }
     ],
     "opportunities": [],
@@ -54,8 +53,12 @@ Return this JSON structure:
     "unansweredQuestions": []
 }
 
-Return no more than 5 findings.
+Return no more than 3 findings.
 Use empty sourceIds when evidence is unavailable.
+Keep summaries and rationales concise.
+For opportunities, risks and unansweredQuestions, return
+arrays of plain strings, never objects. Use these exact keys
+and do not add fields.
 `;
 
 export const MARKET_PROMPT = `
@@ -149,14 +152,15 @@ Return JSON:
         {
             "claim": "",
             "rationale": "",
-            "sourceIds": [],
-            "evidenceStatus": "insufficient"
+            "sourceIds": []
         }
     ],
-    "criticalQuestions": []
+    "criticalQuestions": ["A question as a plain string"]
 }
 
-Return no more than 5 challenges and 3 findings.
+Return no more than 4 challenges and 2 findings.
+Return criticalQuestions as plain strings, not objects.
+Use concise strings and the exact keys shown above.
 `;
 
 export const EVIDENCE_PROMPT = `
@@ -188,6 +192,8 @@ directly conflicts with the claim.
 Otherwise use "insufficient".
 
 Return one assessment per finding ID.
+Each assessment must use the exact finding ID provided
+under "id" as "findingId". Keep each reason to one sentence.
 
 Return JSON:
 

@@ -2,11 +2,13 @@
 .navbar {
     position: fixed;
     top: 22px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 1000;
+    left: 0;
+    right: 0;
 
     width: min(1180px, 94%);
+    margin-inline: auto;
+
+    z-index: 1000;
     height: 72px;
     padding: 0 24px;
 

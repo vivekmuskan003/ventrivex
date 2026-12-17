@@ -53,7 +53,7 @@ export const startResearch = asyncHandler(
                     }
                 },
                 {
-                    new: true
+                    returnDocument: "after"
                 }
             );
 

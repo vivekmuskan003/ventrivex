@@ -4,6 +4,7 @@ import { z } from "zod";
 import Project from "../models/Project.js";
 import ResearchRun from "../models/ResearchRun.js";
 import HumanReview from "../models/HumanReview.js";
+import BoardroomSession from "../models/BoardroomSession.js";
 
 import AppError from "../utils/AppError.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -77,6 +78,43 @@ async function getLatestRun(projectId, userId) {
     });
 }
 
+async function getBoardroomSnapshot(project, run, userId) {
+    const session = await BoardroomSession.findOne({
+        project: project._id,
+        run: run._id,
+        owner: userId
+    }).sort({ createdAt: -1 });
+
+    if (!session || session.status === "failed") {
+        return null;
+    }
+
+    if (
+        session.status === "queued" ||
+        session.status === "running" ||
+        session.status === "answering_follow_up" ||
+        session.status === "awaiting_founder"
+    ) {
+        throw new AppError(
+            "End the active AI Boardroom session before finalizing human review.",
+            409
+        );
+    }
+
+    if (session.status !== "completed") {
+        return null;
+    }
+
+    return {
+        sessionId: String(session._id),
+        disclaimer: session.disclaimer,
+        arguments: session.arguments,
+        challenges: session.challenges,
+        adjudication: session.adjudication,
+        interventions: session.interventions
+    };
+}
+
 export const getReview = asyncHandler(
     async (req, res) => {
         const project = await getOwnedProject(
@@ -121,6 +159,13 @@ export const getReview = asyncHandler(
             project,
             run
         );
+        const boardroom = await BoardroomSession.findOne({
+            project: project._id,
+            run: run._id,
+            owner: req.user._id
+        }).sort({ createdAt: -1 }).select(
+            "status disclaimer"
+        );
 
         res.json({
             success: true,
@@ -132,7 +177,8 @@ export const getReview = asyncHandler(
 
             runId: String(run._id),
 
-            analysis
+            analysis,
+            boardroom: boardroom || null
         });
     }
 );
@@ -196,6 +242,11 @@ export const finalizeReview = asyncHandler(
         const analysis = buildCriticalAnalysis(
             project,
             run
+        );
+        const boardroomSnapshot = await getBoardroomSnapshot(
+            project,
+            run,
+            req.user._id
         );
 
         const findings = analysis.findings;
@@ -275,7 +326,8 @@ export const finalizeReview = asyncHandler(
 
             founderNotes: data.founderNotes,
 
-            founderDecision: data.founderDecision
+            founderDecision: data.founderDecision,
+            boardroom: boardroomSnapshot
         });
 
         let review;

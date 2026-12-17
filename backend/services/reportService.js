@@ -5,7 +5,8 @@ export function generateValidationReport({
     analysis,
     decisions,
     founderNotes,
-    founderDecision
+    founderDecision,
+    boardroom = null
 }) {
     const decisionMap = new Map(
         decisions.map(item => [
@@ -46,7 +47,7 @@ export function generateValidationReport({
     );
 
     return {
-        version: "1.0",
+        version: "1.1",
 
         title: `${project.name} — Startup Validation Report`,
 
@@ -109,6 +110,8 @@ export function generateValidationReport({
 
         validationExperiments: analysis.experiments,
 
+        boardroom,
+
         criticalQuestions: analysis.criticalQuestions,
 
         sources: analysis.sources,
@@ -125,15 +128,6 @@ export function generateValidationReport({
 
             acknowledgment:
                 "The founder understands that AI-generated research requires independent verification."
-        },
-
-        aiDisclosure: {
-            usage: run.usage || null,
-
-            additionalReportModelCalls: 0,
-
-            explanation:
-                "The final report was assembled programmatically from existing research and recorded human decisions."
         },
 
         limitations: [

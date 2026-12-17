@@ -98,68 +98,64 @@ export async function executeResearch(
 
         let completed = 0;
 
-        const tasks = selected.map(
-            async agent => {
-                try {
-                    await emitEvent(
-                        runId,
-                        agent,
-                        "running",
-                        "Retrieving and analyzing web evidence."
+        for (const agent of selected) {
+            try {
+                await emitEvent(
+                    runId,
+                    agent,
+                    "running",
+                    "Retrieving and analyzing web evidence."
+                );
+
+                const result =
+                    await researchAgents[agent](
+                        project,
+                        runId
                     );
 
-                    const result =
-                        await researchAgents[agent](
-                            project,
-                            runId
-                        );
+                results[agent] = result;
 
-                    results[agent] = result;
+                warnings.push(
+                    ...(result.warnings || [])
+                );
 
-                    warnings.push(
-                        ...(result.warnings || [])
-                    );
+                await saveAgentResult(
+                    runId,
+                    agent,
+                    result
+                );
 
-                    await saveAgentResult(
-                        runId,
-                        agent,
-                        result
-                    );
+                await emitEvent(
+                    runId,
+                    agent,
+                    "completed",
+                    "Research findings generated."
+                );
 
-                    await emitEvent(
-                        runId,
-                        agent,
-                        "completed",
-                        "Research findings generated."
-                    );
+            } catch {
+                warnings.push(
+                    `${agent} agent failed.`
+                );
 
-                } catch {
-                    warnings.push(
-                        `${agent} agent failed.`
-                    );
+                await emitEvent(
+                    runId,
+                    agent,
+                    "failed",
+                    "Unable to complete research."
+                );
 
-                    await emitEvent(
-                        runId,
-                        agent,
-                        "failed",
-                        "Unable to complete research."
-                    );
+            } finally {
+                completed++;
 
-                } finally {
-                    completed++;
-
-                    await setProgress(
-                        runId,
-                        5 + Math.round(
-                            completed /
-                            selected.length * 50
-                        )
-                    );
-                }
+                await setProgress(
+                    runId,
+                    5 + Math.round(
+                        completed /
+                        selected.length * 50
+                    )
+                );
             }
-        );
-
-        await Promise.all(tasks);
+        }
 
         if (!Object.keys(results).length) {
             throw new Error(
@@ -327,7 +323,8 @@ export async function executeResearch(
     } catch (error) {
         console.error(
             "Research execution failed:",
-            error.name
+            error.name,
+            error.message
         );
 
         await Project.updateOne(

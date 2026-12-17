@@ -23,6 +23,13 @@ const gemini = env.GEMINI_API_KEY
     })
     : null;
 
+const groqReasoningModels = new Set([
+    "openai/gpt-oss-20b",
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b",
+    "meta-models/muse-spark-open"
+]);
+
 function getModel(provider) {
     return provider === "groq"
         ? env.GROQ_MODEL
@@ -35,7 +42,12 @@ function isConfigured(provider) {
         : Boolean(gemini && env.GEMINI_MODEL);
 }
 
-async function reserveCall(runId) {
+async function reserveCall(runId, budget) {
+    if (budget) {
+        await budget.reserveCall();
+        return;
+    }
+
     const run = await ResearchRun.findOneAndUpdate(
         {
             _id: runId,
@@ -59,7 +71,12 @@ async function reserveCall(runId) {
     }
 }
 
-async function logUsage(runId, data) {
+async function logUsage(runId, data, budget) {
+    if (budget) {
+        await budget.recordUsage(data);
+        return;
+    }
+
     await ResearchRun.updateOne(
         { _id: runId },
         {
@@ -74,27 +91,44 @@ async function logUsage(runId, data) {
 }
 
 async function callGroq(system, prompt) {
+    const isReasoningModel = groqReasoningModels.has(
+        env.GROQ_MODEL
+    );
+    const messages = isReasoningModel
+        ? [{
+            role: "user",
+            content: `${system.trim()}\n\n${prompt.trim()}`
+        }]
+        : [
+            {
+                role: "system",
+                content: system
+            },
+            {
+                role: "user",
+                content: prompt
+            }
+        ];
+
     const response =
         await groq.chat.completions.create({
             model: env.GROQ_MODEL,
 
-            messages: [
-                {
-                    role: "system",
-                    content: system
-                },
-                {
-                    role: "user",
-                    content: prompt
-                }
-            ],
+            messages,
 
             temperature: env.AI_TEMPERATURE,
             max_completion_tokens: env.AI_MAX_TOKENS,
 
             response_format: {
                 type: "json_object"
-            }
+            },
+
+            ...(isReasoningModel
+                ? {
+                    reasoning_effort: "low",
+                    reasoning_format: "hidden"
+                }
+                : {})
         });
 
     return {
@@ -164,7 +198,8 @@ export async function generateStructured({
     prompt,
     schema,
     runId,
-    agent
+    agent,
+    budget
 }) {
     const providers = [
         ...new Set([
@@ -180,7 +215,7 @@ export async function generateStructured({
 
         try {
             return await retry(async () => {
-                await reserveCall(runId);
+                await reserveCall(runId, budget);
 
                 const started = Date.now();
 
@@ -209,7 +244,7 @@ export async function generateStructured({
                         totalTokens:
                             response?.totalTokens ?? null,
                         durationMs: Date.now() - started
-                    });
+                    }, budget);
 
                     throw error;
                 }
@@ -223,7 +258,7 @@ export async function generateStructured({
                     outputTokens: response.outputTokens,
                     totalTokens: response.totalTokens,
                     durationMs: Date.now() - started
-                });
+                }, budget);
 
                 return result;
 
@@ -236,7 +271,8 @@ export async function generateStructured({
 
             console.warn(
                 `${provider} failed for ${agent}:`,
-                error.name
+                error.name,
+                error.message
             );
         }
     }

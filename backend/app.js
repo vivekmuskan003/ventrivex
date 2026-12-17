@@ -23,10 +23,16 @@ import criticalThinkingRoutes
 import humanReviewRoutes
     from "./routes/humanReviewRoutes.js";
 import workspaceRoutes from "./routes/workspaceRoutes.js";
+import boardroomRoutes from "./routes/boardroomRoutes.js";
+import evidenceGraphRoutes from "./routes/evidenceGraphRoutes.js";
 
 const app = express();
 
 app.disable("x-powered-by");
+
+if (env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+}
 
 app.use(helmet());
 
@@ -88,7 +94,7 @@ app.get("/api/health", (req, res) => {
 
     res.status(connected ? 200 : 503).json({
         success: connected,
-        service: "FounderLens API",
+        service: "Ventrivex API",
         database: connected
             ? "connected"
             : "disconnected",
@@ -110,6 +116,8 @@ app.use(
     humanReviewRoutes
 );
 app.use("/api/workspace", workspaceRoutes);
+app.use("/api/boardroom", boardroomRoutes);
+app.use("/api/evidence-dna", evidenceGraphRoutes);
 app.use(notFound);
 
 app.use(errorHandler);

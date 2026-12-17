@@ -220,7 +220,7 @@ export default function LiveResearch({ project }) {
             <div className="live-header">
                 <div>
                     <span className="live-eyebrow">
-                        FOUNDERLENS INTELLIGENCE
+                        VENTRIVEX INTELLIGENCE
                     </span>
 
                     <h2>Multi-Agent Research</h2>

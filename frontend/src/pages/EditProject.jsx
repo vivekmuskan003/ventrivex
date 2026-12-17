@@ -180,7 +180,7 @@ export default function EditProject() {
     }
 
     return (
-        <main className="fl-library-page">
+        <main className="fl-library-page fl-revision-page">
             <Link
                 className="fl-back-link"
                 to={`/research/${id}`}

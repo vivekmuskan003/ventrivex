@@ -4,6 +4,8 @@ import {
     Lightbulb,
     Network,
     BrainCircuit,
+    UsersRound,
+    GitBranch,
     Fingerprint,
     FileCheck
 } from "lucide-react";
@@ -24,6 +26,16 @@ export default function ProjectNavigation({ id }) {
             title: "Intelligence",
             path: `/critical-thinking/${id}`,
             icon: BrainCircuit
+        },
+        {
+            title: "Boardroom",
+            path: `/boardroom/${id}`,
+            icon: UsersRound
+        },
+        {
+            title: "Evidence DNA",
+            path: `/evidence-dna/${id}`,
+            icon: GitBranch
         },
         {
             title: "Human Review",

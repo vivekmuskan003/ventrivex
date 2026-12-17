@@ -120,6 +120,30 @@ const initialForm = {
     researchQuestion: ""
 };
 
+const sampleVenture = {
+    name: "SkillBridge AI",
+    description:
+        "An AI-assisted platform for structured, personalized placement preparation for engineering students.",
+    problem:
+        "Engineering students often lack a structured, personalized way to identify skill gaps and prepare for placements.",
+    solution:
+        "Provide skill assessments, tailored learning roadmaps, and interview practice in one guided platform.",
+    industry: "Education",
+    audience: "Final-year engineering students in India",
+    geography: "India",
+    businessModel: "Freemium subscription",
+    assumptions: [
+        "Students need personalized placement preparation.",
+        "Students are willing to pay for useful preparation tools.",
+        "Existing alternatives do not fully address personalization.",
+        "Colleges may purchase institutional subscriptions."
+    ],
+    researchDepth: "standard",
+    agents: [...initialForm.agents],
+    researchQuestion:
+        "What evidence supports or challenges demand for personalized engineering placement preparation in India?"
+};
+
 export default function IdeaStudio() {
     const navigate = useNavigate();
     const { createProject } = useProjects();
@@ -131,6 +155,20 @@ export default function IdeaStudio() {
     const [assumption, setAssumption] = useState("");
     const [errors, setErrors] = useState({});
     const [creating, setCreating] = useState(false);
+    const [sampleLoaded, setSampleLoaded] = useState(false);
+
+    const loadSampleVenture = () => {
+        setForm({
+            ...initialForm,
+            ...sampleVenture,
+            assumptions: [...sampleVenture.assumptions],
+            agents: [...sampleVenture.agents]
+        });
+        setStep(0);
+        setAssumption("");
+        setErrors({});
+        setSampleLoaded(true);
+    };
 
     const updateField = (field, value) => {
         setForm((previous) => ({
@@ -371,6 +409,22 @@ export default function IdeaStudio() {
                     Give your idea a foundation of evidence.
                     Let's define what your research needs to answer.
                 </p>
+
+                <button
+                    className="studio-sample-button"
+                    onClick={loadSampleVenture}
+                    type="button"
+                >
+                    <Sparkles size={16} />
+                    Load fictional SkillBridge AI sample
+                </button>
+
+                {sampleLoaded && (
+                    <small className="studio-sample-note">
+                        Fictional example only. No research findings are
+                        prefilled; research starts only when you choose to run it.
+                    </small>
+                )}
             </div>
 
             <div className="studio-progress">
@@ -918,7 +972,7 @@ export default function IdeaStudio() {
                             <strong>Evidence before conclusions</strong>
 
                             <p>
-                                FounderLens investigates assumptions.
+                                Ventrivex investigates assumptions.
                                 It does not guarantee startup success.
                             </p>
                         </div>

@@ -8,37 +8,68 @@ export const findingSchema = z.object({
 
     sourceIds: z.array(
         z.string()
-    ).max(8),
-
-    evidenceStatus: z.enum([
-        "supported",
-        "contradicted",
-        "insufficient"
-    ])
+    ).max(8)
 });
 
+const criticalQuestionSchema = z.preprocess(
+    normalizeTextValue,
+    z.string().trim().min(1).max(1000)
+);
+
+function normalizeTextValue(value) {
+    if (typeof value === "string") return value;
+
+    if (
+        !value ||
+        typeof value !== "object" ||
+        Array.isArray(value)
+    ) {
+        return value;
+    }
+
+    for (const key of [
+        "description",
+        "question",
+        "text",
+        "title",
+        "name",
+        "content"
+    ]) {
+        if (typeof value[key] === "string") {
+            return value[key];
+        }
+    }
+
+    const text = Object.values(value)
+        .filter(item => typeof item === "string")
+        .join(" - ");
+
+    return text || value;
+}
+
+const textListSchema = z.array(
+    z.preprocess(
+        normalizeTextValue,
+        z.string().trim().min(1).max(1000)
+    )
+);
+
 export const researchAgentSchema = z.object({
-    summary: z.string().max(3000),
+    summary: z.string().max(3000).default(""),
 
     findings: z.array(
         findingSchema
-    ).max(8),
+    ).max(5).default([]),
 
-    opportunities: z.array(
-        z.string()
-    ).max(6),
+    opportunities: textListSchema.max(6).default([]),
 
-    risks: z.array(
-        z.string()
-    ).max(6),
+    risks: textListSchema.max(6).default([]),
 
-    unansweredQuestions: z.array(
-        z.string()
-    ).max(6)
+    unansweredQuestions: textListSchema.max(6).default([])
 });
 
 export const criticSchema = z.object({
-    summary: z.string().max(3000),
+    summary: z.string().max(3000).default(""),
 
     challenges: z.array(
         z.object({
@@ -58,15 +89,15 @@ export const criticSchema = z.object({
 
             validationExperiment: z.string()
         })
-    ).max(10),
+    ).max(4).default([]),
 
     findings: z.array(
         findingSchema
-    ).max(8),
+    ).max(3).default([]),
 
     criticalQuestions: z.array(
-        z.string()
-    ).max(10)
+        criticalQuestionSchema
+    ).max(5).default([])
 });
 
 export const evidenceSchema = z.object({

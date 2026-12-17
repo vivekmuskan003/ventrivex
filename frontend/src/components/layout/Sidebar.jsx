@@ -2,7 +2,6 @@
 import { NavLink, Link } from "react-router-dom";
 
 import {
-    Aperture,
     LayoutDashboard,
     Lightbulb,
     FolderOpen,
@@ -11,11 +10,13 @@ import {
     ArrowUpRight,
     ShieldCheck,
     Plus,
-    X
+    X,
+    History,
+    FileCheck
 } from "lucide-react";
 
 import { useProjects } from "../../context/ProjectContext";
-import {History,FileCheck} from "lucide-react";
+import BrandLogo from "../ui/BrandLogo";
 
 export default function Sidebar({
     collapsed,
@@ -42,12 +43,12 @@ export default function Sidebar({
             icon: FolderOpen
         },
         {
-            label: "Research History",
+            name: "Research History",
             path: "/history",
             icon: History
         },
         {
-            label: "Validation Reports",
+            name: "Validation Reports",
             path: "/reports",
             icon: FileCheck
         }
@@ -72,22 +73,11 @@ export default function Sidebar({
                 `}
             >
                 <div className="sidebar-header">
-                    <Link
-                        to="/"
-                        className="sidebar-brand"
-                        aria-label="FounderLens home"
-                    >
-                        <div className="brand-icon">
-                            <Aperture size={24} />
-                        </div>
-
-                        <span className="sidebar-brand-text">
-                            Founder
-                            <span className="brand-accent">
-                                Lens
-                            </span>
-                        </span>
-                    </Link>
+                    <BrandLogo
+                        size={34}
+                        showText={!collapsed}
+                        to="/dashboard"
+                    />
 
                     <button
                         className="sidebar-mobile-close"
@@ -196,7 +186,7 @@ export default function Sidebar({
                     >
                         {collapsed
                             ? <PanelLeftOpen size={19} />
-                            : <PanelLeftClose size={19} />
+                            : <PanelLeftClose size={19}/>
                         }
 
                         <span>Collapse sidebar</span>

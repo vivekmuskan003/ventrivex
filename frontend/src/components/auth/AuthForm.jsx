@@ -11,7 +11,6 @@ import {
 import { motion } from "motion/react";
 
 import {
-    Aperture,
     ArrowRight,
     ArrowLeft,
     Mail,
@@ -24,6 +23,8 @@ import {
     LoaderCircle,
     AlertCircle
 } from "lucide-react";
+
+import BrandLogo from "../ui/BrandLogo";
 
 import { useAuth } from "../../context/AuthContext";
 
@@ -118,17 +119,18 @@ export default function AuthForm({ mode }) {
     }
 
     return (
-        <div className="auth-page">
+        <div className={`auth-page ${isRegister ? "auth-register" : "auth-login"}`}>
             <section className="auth-visual">
                 <div className="auth-grid" />
                 <div className="auth-glow" />
 
-                <Link to="/" className="auth-brand">
-                    <Aperture size={32} />
-                    Founder<span>Lens</span>
-                </Link>
+                <BrandLogo
+                    size={48}
+                    to="/"
+                    className="auth-brand"
+                />
 
-                <div className="auth-art">
+                <div className="auth-art" aria-hidden="true">
                     <div className="auth-orbit ring-one" />
                     <div className="auth-orbit ring-two" />
                     <div className="auth-orbit ring-three" />
@@ -146,7 +148,7 @@ export default function AuthForm({ mode }) {
                 </div>
 
                 <div className="auth-visual-content">
-                    <span className="workspace-eyebrow">
+                    <span className="auth-eyebrow">
                         INTELLIGENCE FOR FOUNDERS
                     </span>
 
@@ -182,11 +184,13 @@ export default function AuthForm({ mode }) {
                     transition={{ duration: 0.4 }}
                 >
                     <div className="auth-mobile-brand">
-                        <Aperture size={25} />
-                        FounderLens
+                        <BrandLogo
+                            size={25}
+                            to="/"
+                        />
                     </div>
 
-                    <span className="workspace-eyebrow">
+                    <span className="auth-eyebrow">
                         {isRegister
                             ? "START YOUR JOURNEY"
                             : "WELCOME BACK"}
@@ -195,7 +199,7 @@ export default function AuthForm({ mode }) {
                     <h2>
                         {isRegister
                             ? "Create your workspace"
-                            : "Sign in to FounderLens"}
+                            : "Sign in to Ventrivex"}
                     </h2>
 
                     <p className="auth-subtitle">
@@ -370,7 +374,7 @@ export default function AuthForm({ mode }) {
                     <p className="auth-switch">
                         {isRegister
                             ? "Already have an account?"
-                            : "New to FounderLens?"}
+                            : "New to Ventrivex?"}
 
                         <Link
                             to={isRegister ? "/login" : "/register"}

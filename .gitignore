@@ -20,6 +20,18 @@ npm-debug.log*
 *.key
 credentials.json
 service-account.json
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Local deployment metadata
+.vercel/
+
+# Database exports and backups
+*.dump
+*.bson
+*.archive
 
 # Editor settings
 .vscode/

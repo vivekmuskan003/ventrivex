@@ -6,9 +6,13 @@ export function sleep(ms) {
 }
 
 export function isRetryable(error) {
-    const status =
-        error.status ||
-        error.response?.status;
+    const status = [
+        error.status,
+        error.response?.status,
+        error.error?.status,
+        error.error?.code,
+        error.code
+    ].map(Number).find(Number.isInteger);
 
     return (
         status === 429 ||
@@ -43,8 +47,26 @@ export async function retry(
                 throw error;
             }
 
+            const retryAfterHeader =
+                error.headers?.["retry-after"];
+            const retryAfterMessage =
+                error.message?.match(
+                    /try again in ([\d.]+)s/i
+                );
+            const retryAfterSeconds =
+                Number(retryAfterHeader) ||
+                Number(retryAfterMessage?.[1]);
+
             await sleep(
-                Math.min(2000 * 2 ** attempt, 10000)
+                retryAfterSeconds > 0
+                    ? Math.min(
+                        retryAfterSeconds * 1000,
+                        60000
+                    )
+                    : Math.min(
+                        2000 * 2 ** attempt,
+                        10000
+                    )
             );
         }
     }

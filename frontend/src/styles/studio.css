@@ -21,6 +21,36 @@
     line-height: 1.8;
 }
 
+.studio-sample-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.035);
+    color: var(--text-secondary);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.studio-sample-button:hover {
+    border-color: rgba(139, 92, 246, 0.5);
+    background: rgba(139, 92, 246, 0.08);
+    color: white;
+}
+
+.studio-sample-note {
+    display: block;
+    margin-top: 9px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
 /* PROGRESS STEPPER */
 
 .studio-progress {

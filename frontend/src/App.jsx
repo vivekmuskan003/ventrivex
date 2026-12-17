@@ -12,6 +12,8 @@ import IdeaStudio from "./pages/IdeaStudio";
 import Research from "./pages/Research";
 import CriticalThinking from "./pages/CriticalThinking";
 import HumanReview from "./pages/HumanReview";
+import Boardroom from "./pages/Boardroom";
+import EvidenceDNA from "./pages/EvidenceDNA";
 import Report from "./pages/Report";
 
 import ResearchHistory from "./pages/ResearchHistory";
@@ -91,6 +93,16 @@ export default function App() {
                                         <Route
                                             path="/human-review/:id"
                                             element={<HumanReview />}
+                                        />
+
+                                        <Route
+                                            path="/boardroom/:id"
+                                            element={<Boardroom />}
+                                        />
+
+                                        <Route
+                                            path="/evidence-dna/:id"
+                                            element={<EvidenceDNA />}
                                         />
 
                                         <Route

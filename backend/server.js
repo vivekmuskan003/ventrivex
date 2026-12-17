@@ -31,10 +31,10 @@ await Project.updateMany(
     }
 );
 
-const server = app.listen(env.PORT, () => {
+const server = app.listen(env.PORT, "0.0.0.0", () => {
     console.log("");
     console.log("================================");
-    console.log("       FOUNDERLENS BACKEND");
+    console.log("       VENTRIVEX BACKEND");
     console.log("================================");
     console.log(`Port: ${env.PORT}`);
     console.log(`Mode: ${env.NODE_ENV}`);

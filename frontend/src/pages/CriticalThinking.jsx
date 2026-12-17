@@ -206,7 +206,7 @@ export default function CriticalThinking() {
                     <span className="ct-kicker">
                         <BrainCircuit size={15} />
 
-                        FOUNDERLENS RESEARCH LAB
+                        VENTRIVEX RESEARCH LAB
                     </span>
 
                     <h1>

@@ -1,5 +1,7 @@
 import api from "./api";
 
+let currentUserRequest = null;
+
 export const authService = {
     async register(data) {
         const response = await api.post(
@@ -23,9 +25,15 @@ export const authService = {
         await api.post("/auth/logout");
     },
 
-    async getMe() {
-        const response = await api.get("/auth/me");
+    getMe() {
+        if (!currentUserRequest) {
+            currentUserRequest = api.get("/auth/me")
+                .then(response => response.data.user)
+                .finally(() => {
+                    currentUserRequest = null;
+                });
+        }
 
-        return response.data.user;
+        return currentUserRequest;
     }
 };

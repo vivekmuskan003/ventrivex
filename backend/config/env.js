@@ -4,6 +4,11 @@ import { z } from "zod";
 
 dotenv.config();
 
+const booleanFlag = z.enum([
+    "true",
+    "false"
+]).default("true").transform(value => value === "true");
+
 const envSchema = z.object({
     NODE_ENV: z.enum([
         "development",
@@ -61,7 +66,7 @@ const envSchema = z.object({
         .min(0).max(1).default(0.2),
 
     AI_MAX_TOKENS: z.coerce.number()
-        .int().positive().default(4096),
+        .int().positive().default(1024),
 
     AI_TIMEOUT_MS: z.coerce.number()
         .int().positive().default(60000),
@@ -72,7 +77,7 @@ const envSchema = z.object({
     TAVILY_API_KEY: z.string().min(1),
 
     SEARCH_MAX_RESULTS: z.coerce.number()
-        .int().min(1).max(10).default(5),
+        .int().min(1).max(10).default(3),
 
     SEARCH_TIMEOUT_MS: z.coerce.number()
         .int().positive().default(20000),
@@ -84,7 +89,17 @@ const envSchema = z.object({
         .int().positive().default(9),
 
     MAX_CONCURRENT_RESEARCH_RUNS: z.coerce.number()
-        .int().min(1).max(3).default(1)
+        .int().min(1).max(3).default(1),
+
+    ENABLE_BOARDROOM: booleanFlag,
+
+    ENABLE_EVIDENCE_DNA: booleanFlag,
+
+    MAX_BOARDROOM_LLM_CALLS: z.coerce.number()
+        .int().min(2).max(8).default(8),
+
+    MAX_BOARDROOM_FOLLOW_UPS: z.coerce.number()
+        .int().min(0).max(5).default(3)
 });
 
 const result = envSchema.safeParse(process.env);

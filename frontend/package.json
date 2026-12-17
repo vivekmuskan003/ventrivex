@@ -1,8 +1,11 @@
 {
-  "name": "frontend",
+  "name": "ventrivex-frontend",
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": "^22.12.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -16,6 +19,7 @@
     "@xyflow/react": "^13.0.3",
     "axios": "^1.22.0",
     "gsap": "^3.15.1",
+    "jspdf": "^4.2.1",
     "lenis": "^1.3.30",
     "lucide-react": "^1.89.0",
     "motion": "^15.0.2",

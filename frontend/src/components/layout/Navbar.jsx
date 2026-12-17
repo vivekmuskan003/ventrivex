@@ -2,11 +2,12 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
-    Aperture,
     ArrowUpRight,
     Menu,
     X
 } from "lucide-react";
+
+import BrandLogo from "../ui/BrandLogo";
 
 import "../../styles/navbar.css";
 
@@ -38,20 +39,18 @@ export default function Navbar() {
 
     return (
         <motion.header
-            initial={{ y: -100, opacity: 0 }}
+            initial={{ y: -25, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.8 }}
+            transition={{
+                duration: 0.7,
+                ease: "easeOut"
+            }}
             className={`navbar ${scrolled ? "scrolled" : ""}`}
         >
-            <a href="/" className="brand">
-                <div className="brand-icon">
-                    <Aperture size={25} />
-                </div>
-
-                <span>
-                    Founder<span className="brand-accent">Lens</span>
-                </span>
-            </a>
+            <BrandLogo
+                size={38}
+                to="/"
+            />
 
             <nav className="desktop-nav">
                 {links.map((link) => (

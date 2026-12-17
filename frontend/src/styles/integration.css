@@ -322,8 +322,8 @@
     align-items: center;
     gap: 10px;
 
-    padding: 12px;
-    margin-bottom: 25px;
+    padding: 8px;
+    margin-bottom: 16px;
 
     background: #11121c;
     border: 1px solid var(--fl-border);
@@ -340,7 +340,7 @@
 
     flex: 1 0 auto;
 
-    padding: 13px 16px;
+    padding: 10px 12px;
 
     border: 1px solid transparent;
     border-radius: 9px;
@@ -741,6 +741,33 @@
 }
 
 /* PROJECT REVISION */
+
+.fl-revision-page {
+    padding-top: 16px;
+    padding-inline: clamp(18px, 3vw, 36px);
+}
+
+.fl-revision-page .fl-library-header {
+    padding: 10px 0 18px;
+}
+
+.fl-revision-page .fl-library-header h1 {
+    margin: 10px 0;
+    font-size: clamp(30px, 4vw, 44px);
+}
+
+.fl-revision-page .fl-revision-notice {
+    margin-bottom: 18px;
+    padding: 16px;
+}
+
+.fl-revision-page .fl-edit-form {
+    padding: clamp(18px, 2.5vw, 26px);
+}
+
+.fl-revision-page .fl-edit-form fieldset {
+    gap: 18px;
+}
 
 .fl-back-link {
     display: inline-flex;

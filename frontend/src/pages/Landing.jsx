@@ -1,5 +1,6 @@
 
 import { motion, useReducedMotion } from "motion/react";
+import { Link } from "react-router-dom";
 
 import {
     ArrowRight,
@@ -10,15 +11,17 @@ import {
     BrainCircuit,
     ShieldCheck,
     Fingerprint,
-    FileChartColumn,
     CheckCircle2,
     ScanLine,
-    Layers3,
     Zap,
     Network,
     Target,
     Database,
-    CircleHelp
+    UsersRound,
+    GitBranch,
+    Activity,
+    FlaskConical,
+    BarChart3
 } from "lucide-react";
 
 import Navbar from "../components/layout/Navbar";
@@ -68,6 +71,154 @@ const workflow = [
             "Review the findings, challenge conclusions and choose your next step."
     }
 ];
+
+const intelligenceModules = [
+    {
+        icon: UsersRound,
+        title: "AI Boardroom",
+        description:
+            "Compare five evidence-grounded perspectives, surface disagreements and keep the founder in control.",
+        preview: "boardroom",
+        status: "available"
+    },
+    {
+        icon: GitBranch,
+        title: "Evidence DNA",
+        description:
+            "Trace the links between project assumptions, findings, sources and founder decisions.",
+        preview: "evidence",
+        status: "available"
+    },
+    {
+        icon: ScanLine,
+        title: "Founder Mirror",
+        description:
+            "A structured view for reflecting on founder assumptions, blind spots and open questions.",
+        preview: "mirror",
+        status: "planned"
+    },
+    {
+        icon: Activity,
+        title: "Venture Evolution",
+        description:
+            "A traceable timeline for seeing how research and decisions shape a venture over time.",
+        preview: "evolution",
+        status: "planned"
+    },
+    {
+        icon: FlaskConical,
+        title: "Experiment Lab",
+        description:
+            "Turn uncertain assumptions into measurable experiments and track what you learn.",
+        preview: "experiments",
+        status: "planned"
+    },
+    {
+        icon: BarChart3,
+        title: "Venture Simulator",
+        description:
+            "Explore how different assumptions could change a venture’s possible outcomes.",
+        preview: "simulator",
+        status: "planned"
+    }
+];
+
+function ModulePreview({ type }) {
+    if (type === "boardroom") {
+        return (
+            <div className="suite-art suite-art-boardroom" aria-hidden="true">
+                <span className="suite-orbit suite-orbit-one" />
+                <span className="suite-orbit suite-orbit-two" />
+                <span className="suite-orbit suite-orbit-three" />
+                <span className="suite-boardroom-core" />
+                <span className="suite-role suite-role-one">Opportunity</span>
+                <span className="suite-role suite-role-two">Customer</span>
+                <span className="suite-role suite-role-three">Risk</span>
+            </div>
+        );
+    }
+
+    if (type === "evidence") {
+        return (
+            <div className="suite-art suite-art-evidence" aria-hidden="true">
+                <svg viewBox="0 0 300 110">
+                    <path d="M37 54 105 27 163 66 242 30M37 54l65 39 61-27 79 25M105 27l-3 66M163 66l79-36" />
+                    <circle cx="37" cy="54" r="8" />
+                    <circle cx="105" cy="27" r="7" />
+                    <circle cx="102" cy="93" r="6" />
+                    <circle cx="163" cy="66" r="9" />
+                    <circle cx="242" cy="30" r="7" />
+                    <circle cx="242" cy="93" r="6" />
+                </svg>
+                <span className="suite-graph-key">
+                    <i /> Claims <i /> Sources <i /> Decisions
+                </span>
+            </div>
+        );
+    }
+
+    if (type === "mirror") {
+        return (
+            <div className="suite-art suite-art-mirror" aria-hidden="true">
+                {["Evidence", "Assumptions", "Confidence", "Open questions"].map(
+                    (label, index) => (
+                        <div className="suite-signal" key={label}>
+                            <span>{label}</span>
+                            <i className={`suite-signal-mark mark-${index + 1}`} />
+                        </div>
+                    )
+                )}
+            </div>
+        );
+    }
+
+    if (type === "evolution") {
+        return (
+            <div className="suite-art suite-art-evolution" aria-hidden="true">
+                <div className="suite-timeline-line" />
+                {[
+                    ["Idea", "01"],
+                    ["Research", "02"],
+                    ["Decision", "03"],
+                    ["Next step", "04"]
+                ].map(([label, number], index) => (
+                    <div className="suite-timeline-step" key={number}>
+                        <span className={`timeline-dot dot-${index + 1}`} />
+                        <strong>{number}</strong>
+                        <small>{label}</small>
+                    </div>
+                ))}
+            </div>
+        );
+    }
+
+    if (type === "experiments") {
+        return (
+            <div className="suite-art suite-art-experiments" aria-hidden="true">
+                <div><i /> Hypothesis <span>Ready to test</span></div>
+                <div><i /> Method <span>Customer interviews</span></div>
+                <div><i /> Learning <span>Awaiting evidence</span></div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="suite-art suite-art-simulator" aria-hidden="true">
+            <div className="suite-scenario">
+                <span>Conservative</span>
+                <i className="scenario-low" />
+            </div>
+            <div className="suite-scenario">
+                <span>Baseline</span>
+                <i className="scenario-mid" />
+            </div>
+            <div className="suite-scenario">
+                <span>Upside</span>
+                <i className="scenario-high" />
+            </div>
+        </div>
+    );
+}
 
 function SectionHeading({ label, title, highlight, description }) {
     const reducedMotion = useReducedMotion();
@@ -130,17 +281,16 @@ export default function Landing() {
                                 variants={heroAnimation}
                             >
                                 <Sparkles size={14} />
-                                The intelligence behind your idea
+                                <span>
+                                    THE NEXT GENERATION OF VENTURE INTELLIGENCE
+                                </span>
                                 <ArrowUpRight size={13} />
                             </motion.div>
 
                             <motion.h1 variants={heroAnimation}>
-                                Great ideas
-                                <br />
-                                deserve better
-                                <br />
+                                From uncertainty to{" "}
                                 <span className="gradient-text">
-                                    evidence.
+                                    intelligence.
                                 </span>
                             </motion.h1>
 
@@ -148,23 +298,22 @@ export default function Landing() {
                                 className="hero-description"
                                 variants={heroAnimation}
                             >
-                                Your AI-powered startup intelligence
-                                workspace. Research markets, challenge
-                                assumptions and turn uncertainty into
-                                evidence-backed decisions.
+                                Research smarter. Challenge assumptions.
+                                Build ventures backed by evidence,
+                                not guesswork.
                             </motion.p>
 
                             <motion.div
                                 className="hero-actions"
                                 variants={heroAnimation}
                             >
-                                <a
-                                    href="/studio"
+                                <Link
+                                    to="/studio"
                                     className="primary-button"
                                 >
-                                    Validate your idea
-                                    <ArrowRight size={19} />
-                                </a>
+                                    Start validating
+                                    <ArrowUpRight size={19} />
+                                </Link>
 
                                 <a
                                     href="#workflow"
@@ -241,7 +390,7 @@ export default function Landing() {
 
                             <div className="orb-caption">
                                 <span className="status-dot" />
-                                FOUNDERLENS INTELLIGENCE ENGINE
+                                VENTRIVEX INTELLIGENCE ENGINE
                             </div>
                         </motion.div>
                     </div>
@@ -280,114 +429,32 @@ export default function Landing() {
                     <div className="container">
                         <SectionHeading
                             label="THE INTELLIGENCE SUITE"
-                            title="Everything you need to"
-                            highlight="think smarter."
-                            description="A specialized research workflow designed for founders who value evidence over assumptions."
+                            title="See your venture"
+                            highlight="from every angle."
+                            description="Explore the tools already available in Ventrivex, alongside concepts in development. Every conclusion remains traceable and founder-controlled."
                         />
 
-                        <div className="bento-grid">
-                            <FeatureCard
-                                icon={Globe2}
-                                title="Market Intelligence"
-                                description="Explore your target market, discover emerging opportunities and organize relevant research."
-                                className="bento-wide"
-                            >
-                                <div className="market-visual">
-                                    {[
-                                        ["Market landscape", Globe2],
-                                        ["Customer needs", Target],
-                                        ["Industry trends", Layers3]
-                                    ].map(([name, Icon]) => (
-                                        <div
-                                            className="market-row"
-                                            key={name}
+                        <div className="bento-grid suite-grid">
+                            {intelligenceModules.map(module => (
+                                <FeatureCard
+                                    key={module.title}
+                                    className="suite-module"
+                                    icon={module.icon}
+                                    title={module.title}
+                                    description={module.description}
+                                >
+                                    <div className="suite-module-preview">
+                                        <span
+                                            className={`suite-status ${module.status}`}
                                         >
-                                            <Icon size={18} />
-                                            <span>{name}</span>
-                                            <ArrowRight size={15} />
-                                        </div>
-                                    ))}
-                                </div>
-                            </FeatureCard>
-
-                            <FeatureCard
-                                icon={Search}
-                                title="Competitor Discovery"
-                                description="Identify existing solutions, compare positioning and discover potential market gaps."
-                            >
-                                <div className="competitor-visual">
-                                    {[Layers3, Search, Globe2].map((Icon, i) => (
-                                        <div key={i}>
-                                            <Icon size={28} />
-                                        </div>
-                                    ))}
-                                </div>
-                            </FeatureCard>
-
-                            <FeatureCard
-                                icon={ShieldCheck}
-                                title="Evidence Verification"
-                                description="Inspect the sources behind important findings instead of trusting unsupported AI claims."
-                            >
-                                <div className="evidence-visual">
-                                    <span>
-                                        <CheckCircle2 size={17} />
-                                        Source linked
-                                    </span>
-                                    <span>
-                                        <CircleHelp size={17} />
-                                        Needs review
-                                    </span>
-                                </div>
-                            </FeatureCard>
-
-                            <FeatureCard
-                                icon={BrainCircuit}
-                                title="Devil's Advocate"
-                                description="Discover contradictory evidence, weaknesses and assumptions that could undermine your startup."
-                                className="bento-wide"
-                            >
-                                <div className="critical-visual">
-                                    <div className="critical-header">
-                                        <BrainCircuit size={17} />
-                                        Example assumption review
+                                            {module.status === "available"
+                                                ? "Available now"
+                                                : "In development"}
+                                        </span>
+                                        <ModulePreview type={module.preview} />
                                     </div>
-                                    <p>
-                                        Will customers pay for a solution
-                                        when free alternatives exist?
-                                    </p>
-                                    <span>Requires founder validation</span>
-                                </div>
-                            </FeatureCard>
-
-                            <FeatureCard
-                                icon={Fingerprint}
-                                title="Human Judgment"
-                                description="Approve, reject or challenge research findings. Your decisions always remain yours."
-                                className="bento-half"
-                            >
-                                <div className="review-visual">
-                                    <span>Approve</span>
-                                    <span>Challenge</span>
-                                    <span>Reject</span>
-                                </div>
-                            </FeatureCard>
-
-                            <FeatureCard
-                                icon={FileChartColumn}
-                                title="Actionable Reports"
-                                description="Transform research into structured findings, open questions and practical validation experiments."
-                                className="bento-half"
-                            >
-                                <div className="report-visual">
-                                    <FileChartColumn size={35} />
-                                    <div>
-                                        <i />
-                                        <i />
-                                        <i />
-                                    </div>
-                                </div>
-                            </FeatureCard>
+                                </FeatureCard>
+                            ))}
                         </div>
                     </div>
                 </section>
@@ -471,7 +538,7 @@ export default function Landing() {
 
                             <p>
                                 It should give founders the freedom
-                                to think better. FounderLens handles
+                                to think better. Ventrivex handles
                                 repetitive research while you retain
                                 the judgment, creativity and responsibility
                                 behind every decision.

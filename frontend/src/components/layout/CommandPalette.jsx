@@ -59,7 +59,7 @@ const baseCommands = [
     },
     {
         title: "Home",
-        description: "FounderLens website",
+        description: "Ventrivex website",
         path: "/",
         icon: Home
     }

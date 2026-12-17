@@ -99,42 +99,96 @@ function ParticleSphere({ reducedMotion }) {
     );
 }
 
-function OrbitalRings({ reducedMotion }) {
-    const ringRef = useRef();
+function SparkField({ reducedMotion }) {
+    const fieldRef = useRef();
+    const materialRefs = useRef([]);
+    const layerOpacities = [0.92, 0.78, 0.62];
+
+    const layers = useMemo(() => {
+        const ringCount = 28;
+        const layerData = [
+            { size: 0.07, positions: [], colors: [] },
+            { size: 0.045, positions: [], colors: [] },
+            { size: 0.025, positions: [], colors: [] }
+        ];
+        const colorA = new THREE.Color("#c4b5fd");
+        const colorB = new THREE.Color("#38bdf8");
+
+        for (let ring = 0; ring < ringCount; ring++) {
+            const progress = ring / (ringCount - 1);
+            const radius = 1.92 + progress * 3.35;
+            const pointCount = Math.round(48 + progress * 126);
+            const layerIndex = progress < 0.2 ? 0 : progress < 0.55 ? 1 : 2;
+            const layer = layerData[layerIndex];
+            const color = colorA.clone().lerp(colorB, progress * 0.7);
+
+            for (let point = 0; point < pointCount; point++) {
+                const angle =
+                    (point / pointCount) * Math.PI * 2 +
+                    (ring % 2) * (Math.PI / pointCount);
+                const jitter =
+                    Math.sin(point * 12.9898 + ring * 78.233) * 0.018;
+                const pointRadius = radius + jitter;
+
+                layer.positions.push(
+                    Math.cos(angle) * pointRadius,
+                    Math.sin(angle) * pointRadius,
+                    0
+                );
+                layer.colors.push(color.r, color.g, color.b);
+            }
+        }
+
+        return layerData.map((layer) => ({
+            ...layer,
+            positions: new Float32Array(layer.positions),
+            colors: new Float32Array(layer.colors)
+        }));
+    }, []);
 
     useFrame((state, delta) => {
-        if (!ringRef.current || reducedMotion) return;
+        if (!fieldRef.current || reducedMotion) return;
 
-        ringRef.current.rotation.y += delta * 0.1;
-        ringRef.current.rotation.z += delta * 0.04;
+        const pulse = (Math.sin(state.clock.elapsedTime * 1.3) + 1) / 2;
+        fieldRef.current.rotation.z += delta * 0.025;
+        fieldRef.current.scale.setScalar(1 + pulse * 0.035);
+
+        materialRefs.current.forEach((material, index) => {
+            if (!material) return;
+
+            const wave =
+                (Math.sin(state.clock.elapsedTime * 2 - index * 1.4) + 1) /
+                2;
+            material.opacity = layerOpacities[index] * (0.5 + wave * 0.5);
+        });
     });
 
     return (
-        <group ref={ringRef}>
-            {[0, 1, 2].map((index) => (
-                <mesh
-                    key={index}
-                    rotation={[
-                        Math.PI / 3 + index * 0.55,
-                        index * 0.8,
-                        index * 0.5
-                    ]}
-                >
-                    <torusGeometry
-                        args={[
-                            2.05 + index * 0.17,
-                            0.008,
-                            12,
-                            160
-                        ]}
-                    />
-
-                    <meshBasicMaterial
-                        color={index === 1 ? "#38bdf8" : "#8b5cf6"}
+        <group ref={fieldRef}>
+            {layers.map((layer, index) => (
+                <points key={index}>
+                    <bufferGeometry>
+                        <bufferAttribute
+                            attach="attributes-position"
+                            args={[layer.positions, 3]}
+                        />
+                        <bufferAttribute
+                            attach="attributes-color"
+                            args={[layer.colors, 3]}
+                        />
+                    </bufferGeometry>
+                    <pointsMaterial
+                        ref={(material) => {
+                            materialRefs.current[index] = material;
+                        }}
+                        size={layer.size}
+                        vertexColors
                         transparent
-                        opacity={0.5}
+                        opacity={layerOpacities[index]}
+                        depthWrite={false}
+                        sizeAttenuation
                     />
-                </mesh>
+                </points>
             ))}
         </group>
     );
@@ -164,7 +218,7 @@ export default function IntelligenceOrb() {
                     floatIntensity={0.4}
                 >
                     <ParticleSphere reducedMotion={reducedMotion} />
-                    <OrbitalRings reducedMotion={reducedMotion} />
+                    <SparkField reducedMotion={reducedMotion} />
                 </Float>
             </Canvas>
         </div>

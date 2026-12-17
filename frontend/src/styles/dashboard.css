@@ -4,7 +4,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    margin-bottom: 32px;
+    margin-bottom: 22px;
 }
 
 .workspace-eyebrow {
@@ -16,8 +16,9 @@
 
 .dashboard-heading h1 {
     font-family: var(--font-heading);
-    font-size: clamp(28px, 3vw, 40px);
-    letter-spacing: -1.5px;
+    font-size: clamp(30px, 3vw, 46px);
+    letter-spacing: -1.8px;
+    line-height: 1.15;
     margin: 10px 0;
 }
 
@@ -33,9 +34,11 @@
     isolation: isolate;
     overflow: hidden;
 
-    padding: 40px;
-    margin-bottom: 25px;
-    min-height: 280px;
+    min-height: 240px;
+    padding: clamp(22px, 2.4vw, 32px);
+    margin-bottom: 18px;
+
+    box-sizing: border-box;
 
     border: 1px solid #8b5cf630;
     border-radius: 22px;
@@ -88,17 +91,21 @@
 
 .banner-content h2 {
     font-family: var(--font-heading);
-    font-size: clamp(27px, 3.5vw, 43px);
-    line-height: 1.15;
+    font-size: clamp(25px, 2.9vw, 38px);
+    line-height: 1.1;
     letter-spacing: -1.5px;
-    margin: 18px 0;
+    margin: 12px 0;
 }
 
 .banner-content p {
     font-size: 13px;
     color: var(--text-secondary);
-    margin-bottom: 25px;
-    line-height: 1.8;
+    margin-bottom: 18px;
+    line-height: 1.6;
+}
+
+.dashboard-banner .primary-button {
+    padding: 13px 20px;
 }
 
 .banner-orbit {
@@ -521,7 +528,12 @@
     }
 
     .dashboard-banner {
-        padding: 25px;
+        min-height: 0;
+        padding: 22px;
+    }
+
+    .banner-content h2 {
+        font-size: clamp(24px, 6.5vw, 34px);
     }
 
     .banner-symbol,

@@ -91,7 +91,9 @@ export const getMe = asyncHandler(
     async (req, res) => {
         res.status(200).json({
             success: true,
-            user: publicUser(req.user)
+            user: req.user
+                ? publicUser(req.user)
+                : null
         });
     }
 );

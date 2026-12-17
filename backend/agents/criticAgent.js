@@ -5,6 +5,7 @@ import {
 
 import {
     getProjectContext,
+    compactSources,
     sanitizeFindings
 } from "../services/agentService.js";
 
@@ -37,14 +38,26 @@ export default async function criticAgent(
                     .map(([key, value]) => [
                         key,
                         {
-                            summary: value.summary,
-                            findings: value.findings,
-                            risks: value.risks
+                            summary: value.summary.slice(0, 1000),
+
+                            findings: value.findings.map(
+                                finding => ({
+                                    id: finding.id,
+                                    claim: finding.claim,
+                                    rationale:
+                                        finding.rationale.slice(0, 500),
+                                    sourceIds: finding.sourceIds
+                                })
+                            ),
+
+                            risks: value.risks.slice(0, 3)
                         }
                     ])
             ),
 
-            sources
+            sources: compactSources(
+                sources.slice(0, 5)
+            )
         }),
 
         schema: criticSchema,
@@ -66,7 +79,7 @@ export default async function criticAgent(
                 sourceIds:
                     challenge.sourceIds.filter(
                         id => allowed.has(id)
-                    )
+                    ).slice(0, 3)
             })
         ),
 

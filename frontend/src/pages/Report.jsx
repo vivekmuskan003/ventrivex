@@ -19,7 +19,12 @@ import {
     Fingerprint,
     ExternalLink,
     AlertTriangle,
-    LoaderCircle
+    LoaderCircle,
+    UsersRound,
+    CheckCircle2,
+    CircleAlert,
+    XCircle,
+    ScanLine
 } from "lucide-react";
 
 import { motion } from "motion/react";
@@ -44,11 +49,19 @@ const decisionLabels = {
 function ReportSection({
     icon: Icon,
     title,
+    id,
+    index,
     children
 }) {
     return (
-        <section className="report-section">
+        <section
+            className="report-section"
+            id={id}
+        >
             <div className="report-section-title">
+                <span className="report-section-number">
+                    {index}
+                </span>
                 <Icon size={22} />
                 <h2>{title}</h2>
             </div>
@@ -122,7 +135,7 @@ export default function Report() {
         link.href = url;
 
         link.download =
-            `founderlens-${id}-report.json`;
+            `ventrivex-${id}-report.json`;
 
         document.body.appendChild(link);
 
@@ -133,6 +146,14 @@ export default function Report() {
         setTimeout(() => {
             URL.revokeObjectURL(url);
         }, 1000);
+    }
+
+    async function downloadPDF() {
+        const { downloadReportPdf } = await import(
+            "../utils/reportPdf"
+        );
+
+        downloadReportPdf(report);
     }
 
     if (loading) {
@@ -174,6 +195,9 @@ export default function Report() {
     }
 
     const summary = report.executiveSummary;
+    const coverage = typeof summary.evidenceCoverage === "number"
+        ? Math.min(100, Math.max(0, summary.evidenceCoverage))
+        : null;
 
     return (
         <main className="report-page">
@@ -192,9 +216,14 @@ export default function Report() {
                         Export JSON
                     </button>
 
+                    <button onClick={downloadPDF}>
+                        <Download size={17} />
+                        Download PDF
+                    </button>
+
                     <button onClick={() => window.print()}>
                         <Printer size={17} />
-                        Print / Save PDF
+                        Print
                     </button>
                 </div>
             </div>
@@ -212,26 +241,65 @@ export default function Report() {
                     y: 0
                 }}
             >
-                <span className="hr-kicker">
-                    FOUNDERLENS INTELLIGENCE REPORT
-                </span>
+                <div className="report-hero-main">
+                    <span className="hr-kicker">
+                        VENTRIVEX / VALIDATION REPORT
+                    </span>
 
-                <h1>{report.project.name}</h1>
+                    <h1>{report.project.name}</h1>
 
-                <h2>Startup Validation Report</h2>
-
-                <p>
-                    Generated on {
-                        new Date(
-                            report.generatedAt
-                        ).toLocaleString()
-                    }
-                </p>
-
-                <div className="report-reviewed">
-                    <ShieldCheck size={20} />
-                    Human review completed
+                    <h2>Startup Validation Report</h2>
                 </div>
+
+                <aside className="report-hero-meta">
+                    <div className="report-reviewed">
+                        <ShieldCheck size={17} />
+                        Founder reviewed
+                    </div>
+
+                    <div className="report-decision-card">
+                        <small>FOUNDER'S DECISION</small>
+                        <strong>
+                            {decisionLabels[
+                                report.humanJudgment?.decision
+                            ] || "Not recorded"}
+                        </strong>
+                    </div>
+
+                    <div className="report-hero-bottom">
+                        <div
+                            className="report-coverage-ring"
+                            style={{
+                                "--report-coverage":
+                                    `${coverage ?? 0}%`
+                            }}
+                            role="img"
+                            aria-label={
+                                coverage == null
+                                    ? "Evidence coverage unavailable"
+                                    : `Evidence coverage ${coverage}%`
+                            }
+                        >
+                            <span>
+                                {coverage == null
+                                    ? "—"
+                                    : `${coverage}%`}
+                            </span>
+                        </div>
+                        <div>
+                            <small>EVIDENCE COVERAGE</small>
+                            <strong>
+                                {new Date(
+                                    report.generatedAt
+                                ).toLocaleDateString(undefined, {
+                                    year: "numeric",
+                                    month: "short",
+                                    day: "numeric"
+                                })}
+                            </strong>
+                        </div>
+                    </div>
+                </aside>
             </motion.header>
 
             <div className="report-metrics">
@@ -239,31 +307,40 @@ export default function Report() {
                     {
                         label: "Accepted",
                         value: summary.accepted,
-                        color: "#34d399"
+                        color: "#4ed8aa",
+                        icon: CheckCircle2
                     },
                     {
                         label: "Challenged",
                         value: summary.challenged,
-                        color: "#fbbf24"
+                        color: "#f5bd62",
+                        icon: CircleAlert
                     },
                     {
                         label: "Rejected",
                         value: summary.rejected,
-                        color: "#f87171"
+                        color: "#fa7987",
+                        icon: XCircle
                     },
                     {
-                        label: "Evidence coverage",
-                        value:
-                            summary.evidenceCoverage == null
-                                ? "N/A"
-                                : `${summary.evidenceCoverage}%`,
-                        color: "#a78bfa"
+                        label: "Research findings",
+                        value: report.findings.length,
+                        color: "#83aaff",
+                        icon: ScanLine
                     }
                 ].map(item => (
                     <div
                         className="report-metric"
                         key={item.label}
                     >
+                        <span
+                            className="report-metric-icon"
+                            style={{
+                                "--metric-color": item.color
+                            }}
+                        >
+                            <item.icon size={17} />
+                        </span>
                         <strong
                             style={{
                                 color: item.color
@@ -277,9 +354,26 @@ export default function Report() {
                 ))}
             </div>
 
+            <nav
+                className="report-index"
+                aria-label="Report sections"
+            >
+                <span>IN THIS REPORT</span>
+                <a href="#report-summary">Executive summary</a>
+                <a href="#report-findings">Findings</a>
+                <a href="#report-risks">Risks</a>
+                <a href="#report-experiments">Experiments</a>
+                {report.boardroom && (
+                    <a href="#report-boardroom">Boardroom</a>
+                )}
+                <a href="#report-sources">Sources</a>
+            </nav>
+
             <ReportSection
                 icon={FileText}
                 title="Executive summary"
+                id="report-summary"
+                index="01"
             >
                 <p>{summary.statement}</p>
 
@@ -312,98 +406,109 @@ export default function Report() {
             <ReportSection
                 icon={Fingerprint}
                 title="Research findings and human judgment"
+                id="report-findings"
+                index="02"
             >
-                {report.findings.map(finding => (
-                    <article
-                        className="report-finding"
-                        key={finding.id}
-                    >
-                        <div className="report-finding-top">
-                            <span
-                                className={
-                                    `hr-evidence-status ${finding.evidenceStatus}`
-                                }
-                            >
-                                {finding.evidenceStatus}
-                            </span>
-
-                            <span
-                                className={
-                                    `report-human-status ${finding.humanDecision}`
-                                }
-                            >
-                                Human: {finding.humanDecision}
-                            </span>
-                        </div>
-
-                        <h3>{finding.claim}</h3>
-
-                        <p>
-                            {finding.verificationReason ||
-                                finding.rationale}
-                        </p>
-
-                        <h4>Founder reasoning</h4>
-
-                        <p>
-                            {finding.humanReasoning ||
-                                "No additional reasoning provided."}
-                        </p>
-
-                        <small>
-                            Reviewed: {
-                                new Date(
-                                    finding.reviewedAt
-                                ).toLocaleString()
-                            }
-                        </small>
-
-                        {report.sources
-                            .filter(source =>
-                                finding.sourceIds?.includes(
-                                    source.id
-                                )
-                            )
-                            .map(source => (
-                                <a
-                                    className="report-source-link"
-                                    href={source.url}
-                                    key={source.id}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                <div className="report-card-grid">
+                    {report.findings.map(finding => (
+                        <article
+                            className="report-finding"
+                            key={finding.id}
+                        >
+                            <div className="report-finding-top">
+                                <span
+                                    className={
+                                        `hr-evidence-status ${finding.evidenceStatus}`
+                                    }
                                 >
-                                    {source.title}
+                                    {finding.evidenceStatus}
+                                </span>
 
-                                    <ExternalLink size={14} />
-                                </a>
-                            ))}
-                    </article>
-                ))}
+                                <span
+                                    className={
+                                        `report-human-status ${finding.humanDecision}`
+                                    }
+                                >
+                                    Human: {finding.humanDecision}
+                                </span>
+                            </div>
+
+                            <h3>{finding.claim}</h3>
+
+                            <p>
+                                {finding.verificationReason ||
+                                    finding.rationale}
+                            </p>
+
+                            <h4>Founder reasoning</h4>
+
+                            <p>
+                                {finding.humanReasoning ||
+                                    "No additional reasoning provided."}
+                            </p>
+
+                            <small>
+                                Reviewed: {
+                                    new Date(
+                                        finding.reviewedAt
+                                    ).toLocaleString()
+                                }
+                            </small>
+
+                            {report.sources
+                                .filter(source =>
+                                    finding.sourceIds?.includes(
+                                        source.id
+                                    )
+                                )
+                                .map(source => (
+                                    <a
+                                        className="report-source-link"
+                                        href={source.url}
+                                        key={source.id}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        {source.title}
+
+                                        <ExternalLink size={14} />
+                                    </a>
+                                ))}
+                        </article>
+                    ))}
+                </div>
+                {!report.findings.length && (
+                    <p>No reviewed findings were included.</p>
+                )}
             </ReportSection>
 
             <ReportSection
                 icon={AlertTriangle}
                 title="Critical risks"
+                id="report-risks"
+                index="03"
             >
-                {report.risks.map(risk => (
-                    <article
-                        className="report-finding"
-                        key={risk.id}
-                    >
-                        <small>
-                            {risk.severity.toUpperCase()}
-                            {" "}PRIORITY
-                        </small>
+                <div className="report-card-grid">
+                    {report.risks.map(risk => (
+                        <article
+                            className="report-finding report-risk-card"
+                            key={risk.id}
+                        >
+                            <small>
+                                {risk.severity.toUpperCase()}
+                                {" "}PRIORITY
+                            </small>
 
-                        <h3>{risk.assumption}</h3>
+                            <h3>{risk.assumption}</h3>
 
-                        <p>{risk.description}</p>
+                            <p>{risk.description}</p>
 
-                        <small>
-                            Evidence basis: {risk.evidenceBasis}
-                        </small>
-                    </article>
-                ))}
+                            <small>
+                                Evidence basis: {risk.evidenceBasis}
+                            </small>
+                        </article>
+                    ))}
+                </div>
 
                 {!report.risks.length && (
                     <p>
@@ -415,79 +520,182 @@ export default function Report() {
             <ReportSection
                 icon={AlertTriangle}
                 title="Evidence gaps and bias indicators"
+                id="report-gaps"
+                index="04"
             >
-                {[
-                    ...report.evidenceGaps,
-                    ...report.biasIndicators
-                ].map((item, index) => (
-                    <article
-                        className="report-finding"
-                        key={index}
-                    >
-                        <h3>{item.title}</h3>
+                <div className="report-card-grid">
+                    {[
+                        ...report.evidenceGaps,
+                        ...report.biasIndicators
+                    ].map((item, index) => (
+                        <article
+                            className="report-finding"
+                            key={index}
+                        >
+                            <h3>{item.title}</h3>
 
-                        <p>{item.explanation}</p>
-                    </article>
-                ))}
+                            <p>{item.explanation}</p>
+                        </article>
+                    ))}
+                </div>
             </ReportSection>
 
             <ReportSection
                 icon={FlaskConical}
                 title="Recommended validation experiments"
+                id="report-experiments"
+                index="05"
             >
-                {report.validationExperiments.map(
-                    (experiment, index) => (
+                <div className="report-card-grid">
+                    {report.validationExperiments.map(
+                        (experiment, index) => (
+                            <article
+                                className="report-finding report-experiment-card"
+                                key={experiment.id}
+                            >
+                                <small>
+                                    EXPERIMENT {index + 1}
+                                </small>
+
+                                <h3>{experiment.assumption}</h3>
+
+                                <p>{experiment.objective}</p>
+
+                                <h4>Proposed method</h4>
+
+                                <p>{experiment.method}</p>
+
+                                <small>Not yet conducted</small>
+                            </article>
+                        )
+                    )}
+                </div>
+            </ReportSection>
+
+            {report.boardroom && (
+                <ReportSection
+                    icon={UsersRound}
+                    title="AI Boardroom deliberation"
+                    id="report-boardroom"
+                    index="06"
+                >
+                    <p className="report-boardroom-disclaimer">
+                        {report.boardroom.disclaimer}
+                    </p>
+
+                    {report.boardroom.arguments?.map(argument => (
                         <article
                             className="report-finding"
-                            key={experiment.id}
+                            key={argument.argumentId}
                         >
                             <small>
-                                EXPERIMENT {index + 1}
+                                {argument.perspective.toUpperCase()}
                             </small>
-
-                            <h3>{experiment.assumption}</h3>
-
-                            <p>{experiment.objective}</p>
-
-                            <h4>Proposed method</h4>
-
-                            <p>{experiment.method}</p>
-
-                            <small>Not yet conducted</small>
+                            <h3>{argument.position}</h3>
+                            <p>{argument.rationale}</p>
+                            {!!argument.uncertainties?.length && (
+                                <p>
+                                    Uncertainties:{" "}
+                                    {argument.uncertainties.join(" · ")}
+                                </p>
+                            )}
+                            <small>
+                                Findings:{" "}
+                                {argument.findingIds?.join(", ") ||
+                                    "None cited"}
+                                {" · "}
+                                Sources:{" "}
+                                {argument.sourceIds?.join(", ") ||
+                                    "None cited"}
+                            </small>
                         </article>
-                    )
-                )}
-            </ReportSection>
+                    ))}
+
+                    {report.boardroom.challenges?.map(challenge => (
+                        <article
+                            className="report-finding"
+                            key={challenge.id}
+                        >
+                            <small>
+                                Challenge · {challenge.perspective}
+                            </small>
+                            <h3>{challenge.reason}</h3>
+                            <p>
+                                Missing information:{" "}
+                                {challenge.missingInformation}
+                            </p>
+                        </article>
+                    ))}
+
+                    {report.boardroom.adjudication
+                        ?.recommendedExperiments?.length > 0 && (
+                        <div className="report-boardroom-summary">
+                            <h3>Suggested experiments</h3>
+                            <ul>
+                                {report.boardroom.adjudication
+                                    .recommendedExperiments.map(
+                                        (item, index) => (
+                                            <li key={index}>{item}</li>
+                                        )
+                                    )}
+                            </ul>
+                        </div>
+                    )}
+
+                    {report.boardroom.interventions?.length > 0 && (
+                        <div className="report-boardroom-summary">
+                            <h3>Founder interventions</h3>
+                            {report.boardroom.interventions.map(item => (
+                                <div key={item.id}>
+                                    <p>
+                                        <strong>
+                                            {item.action.replace(/_/g, " ")}:
+                                        </strong>{" "}
+                                        {item.text}
+                                    </p>
+                                    {item.response && (
+                                        <p>{item.response}</p>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </ReportSection>
+            )}
 
             <ReportSection
                 icon={Globe2}
                 title="Sources and references"
+                id="report-sources"
+                index="07"
             >
-                {report.sources.map((source, index) => (
-                    <article
-                        className="report-finding"
-                        key={source.id}
-                    >
-                        <small>
-                            SOURCE {index + 1}
-                            {" · "}
-                            {source.publisher}
-                        </small>
-
-                        <a
-                            className="report-source-link"
-                            href={source.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                <div className="report-card-grid">
+                    {report.sources.map((source, index) => (
+                        <article
+                            className="report-finding report-source-card"
+                            key={source.id}
                         >
-                            {source.title}
+                            <small>
+                                SOURCE {index + 1}
+                                {" · "}
+                                {source.publisher}
+                            </small>
 
-                            <ExternalLink size={14} />
-                        </a>
+                            <a
+                                className="report-source-link"
+                                href={source.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {source.title}
 
-                        <p>{source.excerpt}</p>
-                    </article>
-                ))}
+                                <ExternalLink size={14} />
+                            </a>
+
+                            <p>{source.excerpt}</p>
+                        </article>
+                    ))}
+                </div>
 
                 {!report.sources.length && (
                     <p>No retrieved sources recorded.</p>
@@ -495,40 +703,10 @@ export default function Report() {
             </ReportSection>
 
             <ReportSection
-                icon={FileText}
-                title="AI disclosure"
-            >
-                <p>{report.aiDisclosure.explanation}</p>
-
-                <p>
-                    Additional model calls during report
-                    generation: {
-                        report.aiDisclosure
-                            .additionalReportModelCalls
-                    }
-                </p>
-
-                {report.aiDisclosure.usage ? (
-                    <pre className="report-usage">
-                        {
-                            JSON.stringify(
-                                report.aiDisclosure.usage,
-                                null,
-                                2
-                            )
-                        }
-                    </pre>
-                ) : (
-                    <p>
-                        Research usage information was not
-                        recorded for this run.
-                    </p>
-                )}
-            </ReportSection>
-
-            <ReportSection
                 icon={AlertTriangle}
                 title="Limitations"
+                id="report-limitations"
+                index="08"
             >
                 <ul className="report-limitations">
                     {report.limitations.map(
@@ -549,7 +727,7 @@ export default function Report() {
                 </strong>
 
                 <p>
-                    Generated by FounderLens.
+                    Generated by Ventrivex.
                     The final decision belongs to the founder.
                 </p>
             </footer>

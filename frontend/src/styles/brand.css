@@ -1,0 +1,147 @@
+
+.vx-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+
+    flex-shrink: 0;
+
+    color: #f8fafc;
+    text-decoration: none;
+
+    user-select: none;
+}
+
+.vx-logo-icon {
+    position: relative;
+
+    display: inline-grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    isolation: isolate;
+}
+
+.vx-logo-icon svg {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    filter: drop-shadow(
+        0 0 9px rgba(139, 92, 246, 0.35)
+    );
+
+    transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.45s;
+}
+
+.vx-logo-icon::before {
+    content: "";
+
+    position: absolute;
+    inset: -8px;
+
+    z-index: -1;
+
+    background: radial-gradient(
+        circle,
+        rgba(139, 92, 246, 0.22),
+        transparent 70%
+    );
+
+    border-radius: 50%;
+
+    opacity: 0.6;
+
+    transition: opacity 0.4s;
+}
+
+.vx-brand-name {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+
+    letter-spacing: -1.3px;
+
+    white-space: nowrap;
+}
+
+.vx-brand-name > span {
+    background: linear-gradient(
+        120deg,
+        #C4B5FD,
+        #8B5CF6,
+        #38BDF8
+    );
+
+    background-clip: text;
+    -webkit-background-clip: text;
+
+    color: transparent;
+}
+
+.vx-brand:hover .vx-logo-animated svg {
+    transform:
+        translateY(-3px)
+        rotate(-7deg)
+        scale(1.08);
+
+    filter: drop-shadow(
+        0 0 16px rgba(139, 92, 246, 0.65)
+    );
+}
+
+.vx-brand:hover .vx-logo-icon::before {
+    opacity: 1;
+}
+
+.vx-logo-animated::before {
+    animation: vx-brand-pulse 4s ease-in-out infinite;
+}
+
+@keyframes vx-brand-pulse {
+    0%, 100% {
+        transform: scale(0.9);
+        opacity: 0.4;
+    }
+
+    50% {
+        transform: scale(1.25);
+        opacity: 0.9;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vx-logo-icon svg,
+    .vx-logo-icon::before {
+        transition: none;
+        animation: none;
+    }
+
+    .vx-brand:hover .vx-logo-animated svg {
+        transform: none;
+    }
+}
+.vx-brand .vx-brand-name {
+    color: #f8fafc;
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+}
+
+.vx-brand .vx-brand-name > span {
+    background: linear-gradient(
+        120deg,
+        #c4b5fd,
+        #8b5cf6,
+        #38bdf8
+    );
+
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}

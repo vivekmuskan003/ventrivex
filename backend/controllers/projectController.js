@@ -66,7 +66,7 @@ export const updateProject = asyncHandler(
                 $set: req.body
             },
             {
-                new: true,
+                returnDocument: "after",
                 runValidators: true
             }
         );

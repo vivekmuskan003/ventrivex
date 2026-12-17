@@ -55,8 +55,10 @@
     letter-spacing: -0.07em;
     text-align: center;
 
-    color: transparent;
-    -webkit-text-stroke: 1px rgba(167, 139, 250, 0.1);
+    color: #3b82f6;
+    -webkit-text-fill-color: #3b82f6;
+    -webkit-text-stroke: 1.75px #93c5fd;
+    text-shadow: 0 0 16px rgba(37, 99, 235, 0.16);
 
     margin-top: 65px;
     user-select: none;

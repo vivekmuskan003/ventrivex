@@ -9,7 +9,10 @@ import {
     getMe
 } from "../controllers/authController.js";
 
-import { protect } from "../middleware/authMiddleware.js";
+import {
+    protect,
+    optionalAuth
+} from "../middleware/authMiddleware.js";
 import validate from "../middleware/validate.js";
 
 import {
@@ -48,6 +51,6 @@ router.post(
 
 router.post("/logout", logout);
 
-router.get("/me", protect, getMe);
+router.get("/me", optionalAuth, getMe);
 
 export default router;

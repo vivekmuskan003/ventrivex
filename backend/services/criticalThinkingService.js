@@ -1,4 +1,7 @@
 
+import { createHash } from "node:crypto";
+import { createSourceId } from "../utils/sourceId.js";
+
 function normalize(value) {
     return String(value || "")
         .toLowerCase()
@@ -47,12 +50,18 @@ function calculateMetrics(findings, sources) {
 }
 
 function buildAssumptionMap(
+    projectId,
     assumptions,
     challenges,
     findings
 ) {
-    return assumptions.map((assumption, index) => {
+    const occurrences = new Map();
+
+    return assumptions.map(assumption => {
         const text = getAssumptionText(assumption);
+        const normalizedText = normalize(text);
+        const occurrence = occurrences.get(normalizedText) || 0;
+        occurrences.set(normalizedText, occurrence + 1);
 
         const relatedChallenges = challenges.filter(
             challenge =>
@@ -76,7 +85,12 @@ function buildAssumptionMap(
         );
 
         return {
-            id: `assumption-${index + 1}`,
+            id: "asm-" + createHash("sha256")
+                .update(
+                    `${projectId}:${normalizedText}:${occurrence}`
+                )
+                .digest("hex")
+                .slice(0, 20),
             text,
 
             status: relatedChallenges.length
@@ -275,9 +289,21 @@ export function buildCriticalAnalysis(project, run) {
 
     const challenges = results.critic?.challenges || [];
 
-    const sources = project.sources || [];
+    const sources = (project.sources || []).map(source => {
+        const plainSource =
+            typeof source.toObject === "function"
+                ? source.toObject()
+                : source;
+
+        return {
+            ...plainSource,
+            id: plainSource.id ||
+                createSourceId(plainSource.url || "")
+        };
+    });
 
     const assumptions = buildAssumptionMap(
+        project._id,
         project.assumptions || [],
         challenges,
         findings

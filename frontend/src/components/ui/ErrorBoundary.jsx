@@ -23,7 +23,7 @@ export default class ErrorBoundary extends Component {
 
     componentDidCatch(error) {
         console.error(
-            "FounderLens interface error:",
+            "Ventrivex interface error:",
             error.name
         );
     }
@@ -37,7 +37,7 @@ export default class ErrorBoundary extends Component {
                     <h1>Something went wrong.</h1>
 
                     <p>
-                        FounderLens encountered an unexpected
+                        Ventrivex encountered an unexpected
                         interface error.
                     </p>
 

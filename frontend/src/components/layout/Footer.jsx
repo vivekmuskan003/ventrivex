@@ -1,9 +1,10 @@
 
 import {
-    Aperture,
     ArrowUpRight,
     Heart
 } from "lucide-react";
+
+import BrandLogo from "../ui/BrandLogo";
 
 import "../../styles/footer.css";
 
@@ -13,21 +14,13 @@ export default function Footer() {
             <div className="container">
                 <div className="footer-main">
                     <div className="footer-brand">
-                        <a href="/" className="brand">
-                            <div className="brand-icon">
-                                <Aperture size={25} />
-                            </div>
-
-                            <span>
-                                Founder
-                                <span className="brand-accent">
-                                    Lens
-                                </span>
-                            </span>
-                        </a>
+                        <BrandLogo
+                            size={38}
+                            to="/"
+                        />
 
                         <p>
-                            Great ideas deserve better evidence.
+                            Explore. Validate. Venture.
                             An intelligence workspace designed to
                             help founders think better.
                         </p>
@@ -62,12 +55,12 @@ export default function Footer() {
                 </div>
 
                 <div className="footer-watermark" aria-hidden="true">
-                    FounderLens
+                    Ventrivex
                 </div>
 
                 <div className="footer-bottom">
                     <span>
-                        © {new Date().getFullYear()} FounderLens.
+                        © {new Date().getFullYear()} Ventrivex.
                     </span>
 
                     <span>

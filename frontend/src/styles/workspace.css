@@ -328,7 +328,7 @@
 .workspace-content {
     width: min(1450px, 100%);
     margin-inline: auto;
-    padding: 36px;
+    padding: 24px;
 }
 
 .workspace-menu,
