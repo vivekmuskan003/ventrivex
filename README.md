@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="frontend/src/assets/ventrivex-logo.svg" alt="Ventrivex logo" width="84" />
+  <img src="frontend/public/favicon.svg" alt="Ventrivex logo" width="84" />
 </p>
 
 <h1 align="center">Ventrivex</h1>
